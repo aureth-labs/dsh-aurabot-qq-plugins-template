@@ -7,7 +7,7 @@
 - `GET /outbox`：看这个 bot 往外发了什么
 - 指令 `whoami`：回平台名 / 会话 / 用户，证明业务插件不认识具体平台
 
-真实适配器把 `connect()` 里的假 bot 换成真连接即可（QQ / Discord / Telegram / Satori）。
+真实适配器把 `connect()` 里的假 bot 换成真连接即可（Telegram / Discord / Satori / OneBot 等）。
 
 ```text
 POST /aurabot/api/ext/mock-adapter/inject   {"text":"/whoami"}

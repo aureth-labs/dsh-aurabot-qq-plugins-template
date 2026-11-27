@@ -9,8 +9,8 @@ function boot(settings = {}) {
   const sentPrivate = []
 
   const bot = {
-    id: 'onebot',
-    platform: 'qq',
+    id: 'tg-main',
+    platform: 'telegram',
     selfId: '20000002',
     status: 'online',
     sendMessage: async () => {},
@@ -20,7 +20,7 @@ function boot(settings = {}) {
   const ctx = {
     logger: { info() {}, warn() {}, error() {} },
     tool: (spec) => {
-      tools.push(spec({ target: { platform: 'qq', botId: 'onebot', type: 'private', id: '10000001' } }))
+      tools.push(spec({ target: { platform: 'telegram', botId: 'tg-main', type: 'private', id: '10000001' } }))
       return () => {}
     },
     command: (commandName) => {
@@ -51,7 +51,7 @@ function boot(settings = {}) {
 function sessionOf(userName = '小明') {
   const sent = []
   const session = {
-    platform: 'qq', bot: { id: 'onebot' }, userId: '10001',
+    platform: 'telegram', bot: { id: 'tg-main' }, userId: '10001',
     userName,
     channelId: 'group-1',
     content: '',
