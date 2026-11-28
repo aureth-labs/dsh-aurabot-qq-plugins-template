@@ -42,6 +42,7 @@ export default function AutoReplyPanel(props: PanelProps) {
   const example = '只有整条消息是四或五位数字时才回复对应的论坛链接。例如 12120 回复 https://forum.example.org/t/topic/12120/，我今天花了12120 不触发。'
   const [instruction, setInstruction] = React.useState('')
   const [search, setSearch] = React.useState('')
+  const [page, setPage] = React.useState(0)
   const [editing, setEditing] = React.useState(null as number | null)
   const [busy, setBusy] = React.useState(false)
   async function generate() {
@@ -53,7 +54,8 @@ export default function AutoReplyPanel(props: PanelProps) {
       if (!result.ok) throw Error(result.message || '生成失败')
       rulesState[1]((current: Rule[]) => existing ? current.map(r => r === existing ? result.rule : r) : [...current, result.rule])
       setEditing(null)
-      setSearch(''); setInstruction(''); props.toast('已添加草稿，核对后点击保存')
+      setPage(0)
+    setSearch(''); setInstruction(''); props.toast('已添加草稿，核对后点击保存')
     } catch (e) { props.toast(e instanceof Error ? e.message : '生成失败', 'err') } finally { setBusy(false) }
   }
   var toast = props.toast
@@ -104,6 +106,7 @@ export default function AutoReplyPanel(props: PanelProps) {
   }
 
   function addRule() {
+    setPage(0)
     setSearch('')
     setRules(rules.concat([{ pattern: '', reply: '', match: 'contains', alsoToModel: false }]))
   }
@@ -134,9 +137,11 @@ export default function AutoReplyPanel(props: PanelProps) {
   }
 
   const shown = rules.map((rule, i) => ({ rule, i })).reverse().filter(({rule}) => (rule.pattern + ' ' + rule.reply).toLowerCase().includes(search.trim().toLowerCase()))
-  const rows = h('div', { style: { overflowX: 'auto' } }, h('table', { className: 'ab-ruletable', 'aria-label': '自动回复规则' },
+  const pageCount = Math.max(1, Math.ceil(shown.length / 10))
+  const current = Math.min(page, pageCount - 1)
+  const rows = h('div', { style: { overflowX: 'auto', minHeight: '28rem' } }, h('table', { className: 'ab-ruletable', 'aria-label': '自动回复规则' },
     h('thead', null, h('tr', null, ['匹配方式', '匹配内容', '回复内容', '继续交给模型', '操作'].map(label => h('th', { key: label, scope: 'col' }, label)))),
-    h('tbody', null, shown.map(({rule, i}) => h('tr', { key: i },
+    h('tbody', null, shown.slice(current * 10, current * 10 + 10).map(({rule, i}) => h('tr', { key: i },
       h('td', null, h(ui.Select, { value: rule.match, options: MATCH_OPTIONS, onChange: (match: Rule['match']) => patchRule(i, { match }) })),
       h('td', null, h('input', { className: 'ab-input', 'aria-label': '匹配内容 ' + (i + 1), value: rule.pattern, onChange: (e: { target: HTMLInputElement }) => patchRule(i, { pattern: e.target.value }) }), errors[rule.pattern] && h('small', { role: 'alert' }, errors[rule.pattern])),
       h('td', null, h('input', { className: 'ab-input', 'aria-label': '回复内容 ' + (i + 1), value: rule.reply, onChange: (e: { target: HTMLInputElement }) => patchRule(i, { reply: e.target.value }) })),
@@ -172,8 +177,11 @@ export default function AutoReplyPanel(props: PanelProps) {
           }),
           h(ui.Btn, { small: true, onClick: runProbe }, '试一下')))),
     h(ui.Card, { title: '规则表' },
-    h('div', { className: 'ab-flex', style: { margin: '12px 0' } }, h('input', { type: 'search', className: 'ab-input', 'aria-label': '搜索规则', placeholder: '搜索匹配内容或回复', value: search, onChange: (e: {target: HTMLInputElement}) => setSearch(e.target.value) }),
+    h('div', { className: 'ab-flex', style: { margin: '12px 0' } }, h('input', { type: 'search', className: 'ab-input', 'aria-label': '搜索规则', placeholder: '搜索匹配内容或回复', value: search, onChange: (e: {target: HTMLInputElement}) => { setPage(0); setSearch(e.target.value) } }),
         h(ui.Btn, { small: true, onClick: addRule }, '加一条'),
         h('small', null, '最新添加在前')),
-    rows))
+    rows, pageCount > 1 && h('div', { className: 'ab-flex' },
+      h(ui.Btn, { small: true, disabled: !current, onClick: () => setPage(current - 1) }, '上一页'),
+      h('span', null, (current + 1) + ' / ' + pageCount),
+      h(ui.Btn, { small: true, disabled: current === pageCount - 1, onClick: () => setPage(current + 1) }, '下一页'))))
 }
