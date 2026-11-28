@@ -40,7 +40,7 @@ function fakeSession(content) {
   return { session, sent }
 }
 
-test('导出的是 Koishi 形态', () => {
+test('导出的是 V2 插件入口', () => {
   assert.equal(name, 'bv-parse')
   assert.equal(config.kind, 'object')
   assert.equal(typeof apply, 'function')

@@ -61,7 +61,7 @@ function sessionOf(content, userName = '小红') {
 
 const CONTAINS_RULE = { pattern: '打卡', reply: '收到，{user} 已打卡', match: 'contains', alsoToModel: false }
 
-test('导出的是 Koishi 形态', () => {
+test('导出的是 V2 插件入口', () => {
   assert.equal(name, 'auto-reply')
   assert.equal(config.kind, 'object')
   assert.equal(typeof apply, 'function')
@@ -171,8 +171,8 @@ test('/rules 路由列出规则与编译错误', async () => {
 })
 
 test('四五位数字整条匹配，可在回复里使用命中的数字', async () => {
-  const { middlewares } = boot({ rules: [{ match: 'regex', pattern: '^[0-9]{4,5}$', reply: 'https://forum.koishi.xyz/t/topic/{match}/' }] })
-  for (const [text, want] of [['12120', ['https://forum.koishi.xyz/t/topic/12120/']], ['我今天花了12120', []]]) {
+  const { middlewares } = boot({ rules: [{ match: 'regex', pattern: '^[0-9]{4,5}$', reply: 'https://forum.example.org/t/topic/{match}/' }] })
+  for (const [text, want] of [['12120', ['https://forum.example.org/t/topic/12120/']], ['我今天花了12120', []]]) {
     const { session, sent } = sessionOf(text)
     await middlewares[0].fn(session, async () => {})
     assert.deepEqual(sent, want)

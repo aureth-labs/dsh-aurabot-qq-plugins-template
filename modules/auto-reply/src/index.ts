@@ -146,7 +146,7 @@ export function apply(ctx: Ctx, config: Config) {
     if (typeof instruction !== 'string' || !instruction.trim() || instruction.length > 2000) return { ok: false, message: '请用 1–2000 字描述规则' }
     try {
       const json = await ctx.llm.generate({ text: existing ? JSON.stringify({ 原规则: existing, 修改要求: instruction.trim() }).slice(0, 6000) : instruction.trim(), maxTokens: 480, temperature: 0,
-        system: '为关键词自动回复生成一条 JSON 规则，仅输出对象，字段 match（contains 或 regex）、pattern、reply。严格区分整条匹配与包含。回复中 {match} 表示命中文字，{user} 表示发言人。示例：若整条消息是四或五位数字，pattern 为 ^[0-9]{4,5}$，reply 为 https://forum.koishi.xyz/t/topic/{match}/。' })
+        system: '为关键词自动回复生成一条 JSON 规则，仅输出对象，字段 match（contains 或 regex）、pattern、reply。严格区分整条匹配与包含。回复中 {match} 表示命中文字，{user} 表示发言人。示例：若整条消息是四或五位数字，pattern 为 ^[0-9]{4,5}$，reply 为 https://forum.example.org/t/topic/{match}/。' })
       const r = JSON.parse(json.trim().replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/gi, ''))
       if (!['contains','regex'].includes(r.match) || typeof r.pattern !== 'string' || !r.pattern.trim() || r.pattern.length > 512 || typeof r.reply !== 'string' || !r.reply.trim()) throw Error('规则缺少匹配内容或回复')
       const rule: Rule = { pattern: r.pattern, reply: r.reply, match: r.match, alsoToModel: existing?.alsoToModel === true }

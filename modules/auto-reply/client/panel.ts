@@ -39,7 +39,7 @@ function normalizeRules(rules: Rule[] | undefined): Rule[] {
 }
 
 export default function AutoReplyPanel(props: PanelProps) {
-  const example = '只有整条消息是四或五位数字时才回复对应的 Koishi 论坛链接。例如 12120 回复 https://forum.koishi.xyz/t/topic/12120/，我今天花了12120 不触发。'
+  const example = '只有整条消息是四或五位数字时才回复对应的论坛链接。例如 12120 回复 https://forum.example.org/t/topic/12120/，我今天花了12120 不触发。'
   const [instruction, setInstruction] = React.useState('')
   const [search, setSearch] = React.useState('')
   const [editing, setEditing] = React.useState(null as number | null)
@@ -141,7 +141,7 @@ export default function AutoReplyPanel(props: PanelProps) {
       h('td', null, h('input', { className: 'ab-input', 'aria-label': '匹配内容 ' + (i + 1), value: rule.pattern, onChange: (e: { target: HTMLInputElement }) => patchRule(i, { pattern: e.target.value }) }), errors[rule.pattern] && h('small', { role: 'alert' }, errors[rule.pattern])),
       h('td', null, h('input', { className: 'ab-input', 'aria-label': '回复内容 ' + (i + 1), value: rule.reply, onChange: (e: { target: HTMLInputElement }) => patchRule(i, { reply: e.target.value }) })),
       h('td', null, h('input', { type: 'checkbox', 'aria-label': '继续交给模型 ' + (i + 1), checked: rule.alsoToModel, onChange: (e: { target: HTMLInputElement }) => patchRule(i, { alsoToModel: e.target.checked }) })),
-      h('td', null, h(ui.Btn, { small: true, disabled: busy, onClick: () => { setEditing(i); setInstruction(''); document.querySelector<HTMLInputElement>('.ab-rule-composer input')?.focus() } }, 'AI 改'), h(ui.Btn, { small: true, disabled: busy, onClick: () => { setEditing(null); removeRule(i) } }, '删除'))))),
+      h('td', null, h(ui.Btn, { small: true, disabled: busy, onClick: () => { setEditing(i); setInstruction(''); document.querySelector<HTMLTextAreaElement>('.ab-rule-composer textarea')?.focus() } }, 'AI 改'), h(ui.Btn, { small: true, disabled: busy, onClick: () => { setEditing(null); removeRule(i) } }, '删除'))))),
     shown.length ? null : h('caption', null, rules.length ? '没有找到匹配的规则' : '还没有规则')))
 
   return h('div', { className: 'ab-rule-panel' },
@@ -151,7 +151,12 @@ export default function AutoReplyPanel(props: PanelProps) {
       right: h(ui.Btn, { small: true, onClick: saveRules }, '保存'),
     },
     h('form', { className: 'ab-rule-composer', onSubmit: (e: Event) => { e.preventDefault(); generate() } },
-      h('input', { className: 'ab-input', 'aria-label': '用自然语言描述自动回复规则', placeholder: editing === null ? '希望收到什么消息时，回复什么？' : '希望怎样修改第 ' + (editing + 1) + ' 条规则？', value: instruction, onChange: (e: {target: HTMLInputElement}) => setInstruction(e.target.value) }),
+      h(ui.SchemaField, {
+        field: { ...ui.Schema.string().role('textarea', { rows: [2, 4] }).title('用自然语言描述自动回复规则').toField('instruction'),
+          placeholder: editing === null ? '希望收到什么消息时，回复什么？' : '希望怎样修改第 ' + (editing + 1) + ' 条规则？' },
+        value: instruction,
+        onChange: setInstruction,
+      }),
       h('button', { className: 'ab-btn primary', disabled: busy || !instruction.trim(), type: 'submit' }, busy ? '生成中…' : '发送'), editing !== null && h(ui.Btn, { small: true, disabled: busy, onClick: () => { setEditing(null); setInstruction('') } }, '取消修改')),
     h('button', { type: 'button', className: 'ab-rule-example', onClick: () => { setEditing(null); setInstruction(example) } }, '使用示例 · 仅四至五位数字生成论坛链接'),
     h('div', { className: 'ab-flex', style: { margin: '12px 0' } }, h('input', { type: 'search', className: 'ab-input', 'aria-label': '搜索规则', placeholder: '搜索匹配内容或回复', value: search, onChange: (e: {target: HTMLInputElement}) => setSearch(e.target.value) }),

@@ -36,27 +36,10 @@ function boot() {
   return { tools, routes, commands }
 }
 
-test('导出的是 Koishi 形态', () => {
+test('导出的是 V2 插件入口', () => {
   assert.equal(name, 'ping')
   assert.equal(config.kind, 'object')
   assert.equal(typeof apply, 'function')
-})
-
-test('ping_now 返回时间与运行时长', async () => {
-  const { tools } = boot()
-  assert.equal(tools.length, 1)
-  assert.equal(tools[0].name, 'ping_now')
-  const result = await tools[0].execute({})
-  assert.equal(result.ok, true)
-  assert.ok(Number.isFinite(result.uptimeMs))
-  assert.ok(Date.parse(result.at) > 0)
-})
-
-test('/ping 路由可用', () => {
-  const { routes } = boot()
-  const handler = routes.get('/ping')
-  assert.equal(typeof handler, 'function')
-  assert.equal(handler({}).ok, true)
 })
 
 test('ping 指令回 pong', async () => {

@@ -1,15 +1,14 @@
 {
   "name": "ping",
-  "version": "2.0.0-beta.1",
-  "description": "模板示例：一个 ping 指令 + 一个 ping_now 工具 + 一个 /ping 路由。",
+  "version": "2.0.0-beta.2",
+  "description": "发送 ping，机器人回复 pong。",
   "type": "module",
   "private": true,
   "license": "MIT",
   "author": "shangxueink",
   "main": "lib/index.js",
   "aurabot": {
-    "displayName": "示例：探活",
-    "panel": "./dist/panel.js",
+    "displayName": "探活",
     "category": "tool",
     "capabilities": [],
     "minPluginVersion": "2.0.0-beta.1",
@@ -26,11 +25,11 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "check": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.client.json --noEmit",
+    "check": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test \"test/*.test.mjs\""
   },
   "devDependencies": {
-    "@aurabot/plugin-api": "file:../../vendor/aurabot-plugin-api-2.0.0-beta.17.tgz",
+    "@aurabot/plugin-api": "file:../../vendor/aurabot-plugin-api-2.0.0-beta.18.tgz",
     "@types/node": "^22.20.5",
     "typescript": "^5.6.3"
   }
