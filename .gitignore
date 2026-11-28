@@ -4,5 +4,6 @@ lib/
 dist/
 *.tsbuildinfo
 .build/
-.aurabot/
+.aurabot/*
+!.aurabot/versions.json
 
