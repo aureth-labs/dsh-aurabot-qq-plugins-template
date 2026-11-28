@@ -32,7 +32,7 @@ function boot(settings = {}) {
     },
   }
 
-  apply(ctx, { enabled: true, greeting: '你好', ...settings })
+  apply(ctx, { greeting: '你好', ...settings })
   return { tools, routes, commands }
 }
 
@@ -47,12 +47,6 @@ test('hello_echo 按问候语回话', async () => {
   assert.equal(tools.length, 1)
   assert.equal(tools[0].name, 'hello_echo')
   assert.deepEqual(await tools[0].execute({ text: '世界' }), { ok: true, message: '嗨，世界' })
-})
-
-test('关掉总开关就不注册工具', () => {
-  const { tools, commands } = boot({ enabled: false })
-  assert.equal(tools.length, 0)
-  assert.equal(commands.size, 0)
 })
 
 test('hello 指令直接回话，不经过模型', async () => {

@@ -1,7 +1,7 @@
 {
   "name": "bv-parse",
-  "version": "2.0.0-beta.1",
-  "description": "示例：消息里出现 BV 号就直接回一个可点的链接，不经过模型；同时提供 /bv 指令。",
+  "version": "2.0.0-beta.2",
+  "description": "解析 BV 号和 B 站分享短链，回复播放器链接。",
   "type": "module",
   "private": true,
   "license": "MIT",
@@ -16,12 +16,7 @@
     "platforms": [
       "*"
     ],
-    "reloadOnConfig": true,
-    "artifact": {
-      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/bv-parse-v2.0.0-beta.1/bv-parse-v2.0.0-beta.1.zip",
-      "sha256": "72defe47331f4aeb2e6e251ad679f44468d6d89271d0b6790acdb5dcdeec98b8",
-      "size": 2715
-    }
+    "reloadOnConfig": true
   },
   "scripts": {
     "build": "node build.mjs",
@@ -29,7 +24,7 @@
     "test": "npm run build && node --test \"test/*.test.mjs\""
   },
   "devDependencies": {
-    "@aurabot/plugin-api": "file:../../vendor/aurabot-plugin-api-2.0.0-beta.16.tgz",
+    "@aurabot/plugin-api": "file:../../vendor/aurabot-plugin-api-2.0.0-beta.17.tgz",
     "@types/node": "^22.20.5",
     "typescript": "^5.6.3"
   }

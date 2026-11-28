@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { name, config, apply } from '../lib/index.js'
 
-const TEMPLATE = '视频：https://www.bilibili.com/video/{bv}'
+const TEMPLATE = '视频：https://www.bilibili.com/video/{{BV}}'
 
 function boot(settings = {}) {
   const middlewares = []
@@ -26,7 +26,7 @@ function boot(settings = {}) {
     },
   }
 
-  apply(ctx, { enabled: true, template: TEMPLATE, ...settings })
+  apply(ctx, { middlewareEnabled: true, registerCommands: false, template: TEMPLATE, ...settings })
   return { middlewares, commands }
 }
 
@@ -69,20 +69,20 @@ test('没有 BV 号就调 next() 交给下一段', async () => {
 })
 
 test('bv 指令自己校验格式', async () => {
-  const { commands } = boot()
+  const { commands } = boot({ registerCommands: true })
   const handler = commands.get('bv <id:string>')
 
   const bad = fakeSession('')
   await handler({ session: bad.session }, '这不是BV号')
-  assert.deepEqual(bad.sent, ['这不像 BV 号：要 BV 开头加 10 位字母数字'])
+  assert.deepEqual(bad.sent, ['请输入 BV 号或有效的 B 站短链'])
 
   const good = fakeSession('')
   await handler({ session: good.session }, 'BV1xx411c7mD')
   assert.deepEqual(good.sent, ['视频：https://www.bilibili.com/video/BV1xx411c7mD'])
 })
 
-test('关掉总开关什么都不注册', () => {
-  const { middlewares, commands } = boot({ enabled: false })
+test('关闭消息解析且未开启指令时，不注册处理器', () => {
+  const { middlewares, commands } = boot({ middlewareEnabled: false })
   assert.equal(middlewares.length, 0)
   assert.equal(commands.size, 0)
 })

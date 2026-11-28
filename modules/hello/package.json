@@ -1,6 +1,6 @@
 {
   "name": "hello",
-  "version": "2.0.0-beta.1",
+  "version": "2.0.0-beta.2",
   "description": "模板示例：一个 hello 指令 + 一个 hello_echo 工具 + 一个 /info 路由。",
   "type": "module",
   "private": true,
@@ -19,12 +19,7 @@
     "platforms": [
       "*"
     ],
-    "reloadOnConfig": true,
-    "artifact": {
-      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/hello-v2.0.0-beta.1/hello-v2.0.0-beta.1.zip",
-      "sha256": "621894b1ff251e58147274c7934bbcde95c8ee5d42761614e67dd9ec491f27f1",
-      "size": 3465
-    }
+    "reloadOnConfig": true
   },
   "scripts": {
     "build": "node build.mjs",
@@ -32,7 +27,7 @@
     "test": "npm run build && node --test \"test/*.test.mjs\""
   },
   "devDependencies": {
-    "@aurabot/plugin-api": "file:../../vendor/aurabot-plugin-api-2.0.0-beta.16.tgz",
+    "@aurabot/plugin-api": "file:../../vendor/aurabot-plugin-api-2.0.0-beta.17.tgz",
     "@types/node": "^22.20.5",
     "typescript": "^5.6.3"
   }

@@ -24,7 +24,6 @@ export default function HelloPanel(props: PanelProps) {
   var rows = info
     ? [
         h(ui.Row, { key: 'g', label: '问候语' }, h('code', null, info.greeting || '（空）')),
-        h(ui.Row, { key: 'e', label: '总开关' }, h('span', null, info.enabled ? '已启用' : '已关闭')),
       ]
     : h(ui.Empty, { icon: '⏳', text: '加载中…' });
 

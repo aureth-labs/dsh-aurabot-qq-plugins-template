@@ -39,12 +39,31 @@ function normalizeRules(rules: Rule[] | undefined): Rule[] {
 }
 
 export default function AutoReplyPanel(props: PanelProps) {
+  const example = '只有整条消息是四或五位数字时才回复对应的 Koishi 论坛链接。例如 12120 回复 https://forum.koishi.xyz/t/topic/12120/，我今天花了12120 不触发。'
+  const [instruction, setInstruction] = React.useState('')
+  const [search, setSearch] = React.useState('')
+  const [editing, setEditing] = React.useState(null as number | null)
+  const [busy, setBusy] = React.useState(false)
+  async function generate() {
+    if (!instruction.trim() || busy) return
+    setBusy(true)
+    try {
+      const existing = editing === null ? null : rules[editing]
+      const result = await call('/draft', { instruction, existing })
+      if (!result.ok) throw Error(result.message || '生成失败')
+      rulesState[1]((current: Rule[]) => existing ? current.map(r => r === existing ? result.rule : r) : [...current, result.rule])
+      setEditing(null)
+      setSearch(''); setInstruction(''); props.toast('已添加草稿，核对后点击保存')
+    } catch (e) { props.toast(e instanceof Error ? e.message : '生成失败', 'err') } finally { setBusy(false) }
+  }
   var toast = props.toast
   var initial = props.draftSettings || props.settings || {}
 
-  var rulesState: [Rule[], (next: Rule[]) => void] = React.useState(function () {
+  var rulesState: [Rule[], (next: Rule[] | ((before: Rule[]) => Rule[])) => void] = React.useState(function () {
     return normalizeRules(initial.rules)
   })
+  const savedRules = JSON.stringify(initial.rules || [])
+  React.useEffect(() => { rulesState[1](normalizeRules(initial.rules)); setEditing(null) }, [savedRules])
   var rules = rulesState[0]
   var setRules = rulesState[1]
 
@@ -85,6 +104,7 @@ export default function AutoReplyPanel(props: PanelProps) {
   }
 
   function addRule() {
+    setSearch('')
     setRules(rules.concat([{ pattern: '', reply: '', match: 'contains', alsoToModel: false }]))
   }
 
@@ -113,51 +133,31 @@ export default function AutoReplyPanel(props: PanelProps) {
       .catch(function (failure: Error) { toast(failure.message, 'err') })
   }
 
-  var rows = rules.length
-    ? rules.map(function (rule, index) {
-      var problem = errors[rule.pattern]
-      return h(ui.Row, { key: String(index), label: '规则 ' + (index + 1), hint: problem ? '正则有问题：' + problem : '' },
-        h('div', { className: 'ab-flex', style: { gap: 6, flexWrap: 'wrap', alignItems: 'center' } },
-          h('input', {
-            className: 'ab-input',
-            placeholder: '匹配内容',
-            style: { minWidth: 160 },
-            value: rule.pattern,
-            onChange: function (event: { target: { value: string } }) {
-              patchRule(index, { pattern: event.target.value })
-            },
-          }),
-          h('input', {
-            className: 'ab-input',
-            placeholder: '回什么（{user} 换成昵称）',
-            style: { minWidth: 200 },
-            value: rule.reply,
-            onChange: function (event: { target: { value: string } }) {
-              patchRule(index, { reply: event.target.value })
-            },
-          }),
-          h(ui.Select, {
-            value: rule.match,
-            options: MATCH_OPTIONS,
-            width: 90,
-            onChange: function (value: string) {
-              patchRule(index, { match: value === 'regex' ? 'regex' : 'contains' })
-            },
-          }),
-          h(ui.Btn, { small: true, onClick: function () { removeRule(index) } }, '删除')))
-    })
-    : [h(ui.Empty, { key: 'empty', icon: '📭', text: '还没有规则，点下面「加一条」' })]
+  const shown = rules.map((rule, i) => ({ rule, i })).reverse().filter(({rule}) => (rule.pattern + ' ' + rule.reply).toLowerCase().includes(search.trim().toLowerCase()))
+  const rows = h('div', { style: { overflowX: 'auto' } }, h('table', { className: 'ab-ruletable', 'aria-label': '自动回复规则' },
+    h('thead', null, h('tr', null, ['匹配方式', '匹配内容', '回复内容', '继续交给模型', '操作'].map(label => h('th', { key: label, scope: 'col' }, label)))),
+    h('tbody', null, shown.map(({rule, i}) => h('tr', { key: i },
+      h('td', null, h(ui.Select, { value: rule.match, options: MATCH_OPTIONS, onChange: (match: Rule['match']) => patchRule(i, { match }) })),
+      h('td', null, h('input', { className: 'ab-input', 'aria-label': '匹配内容 ' + (i + 1), value: rule.pattern, onChange: (e: { target: HTMLInputElement }) => patchRule(i, { pattern: e.target.value }) }), errors[rule.pattern] && h('small', { role: 'alert' }, errors[rule.pattern])),
+      h('td', null, h('input', { className: 'ab-input', 'aria-label': '回复内容 ' + (i + 1), value: rule.reply, onChange: (e: { target: HTMLInputElement }) => patchRule(i, { reply: e.target.value }) })),
+      h('td', null, h('input', { type: 'checkbox', 'aria-label': '继续交给模型 ' + (i + 1), checked: rule.alsoToModel, onChange: (e: { target: HTMLInputElement }) => patchRule(i, { alsoToModel: e.target.checked }) })),
+      h('td', null, h(ui.Btn, { small: true, disabled: busy, onClick: () => { setEditing(i); setInstruction(''); document.querySelector<HTMLInputElement>('.ab-rule-composer input')?.focus() } }, 'AI 改'), h(ui.Btn, { small: true, disabled: busy, onClick: () => { setEditing(null); removeRule(i) } }, '删除'))))),
+    shown.length ? null : h('caption', null, rules.length ? '没有找到匹配的规则' : '还没有规则')))
 
-  return h('div', null,
+  return h('div', { className: 'ab-rule-panel' },
     h(ui.Card, {
       title: '关键词自动回复',
-      desc: '命中规则就直接回，不消耗模型。规则从上往下匹配，第一条命中生效。',
+      desc: '命中规则就直接回，不消耗模型。多条同时命中时，优先使用先添加的规则。',
       right: h(ui.Btn, { small: true, onClick: saveRules }, '保存'),
     },
-      rows,
-      h(ui.Row, { label: '操作' },
+    h('form', { className: 'ab-rule-composer', onSubmit: (e: Event) => { e.preventDefault(); generate() } },
+      h('input', { className: 'ab-input', 'aria-label': '用自然语言描述自动回复规则', placeholder: editing === null ? '希望收到什么消息时，回复什么？' : '希望怎样修改第 ' + (editing + 1) + ' 条规则？', value: instruction, onChange: (e: {target: HTMLInputElement}) => setInstruction(e.target.value) }),
+      h('button', { className: 'ab-btn primary', disabled: busy || !instruction.trim(), type: 'submit' }, busy ? '生成中…' : '发送'), editing !== null && h(ui.Btn, { small: true, disabled: busy, onClick: () => { setEditing(null); setInstruction('') } }, '取消修改')),
+    h('button', { type: 'button', className: 'ab-rule-example', onClick: () => { setEditing(null); setInstruction(example) } }, '使用示例 · 仅四至五位数字生成论坛链接'),
+    h('div', { className: 'ab-flex', style: { margin: '12px 0' } }, h('input', { type: 'search', className: 'ab-input', 'aria-label': '搜索规则', placeholder: '搜索匹配内容或回复', value: search, onChange: (e: {target: HTMLInputElement}) => setSearch(e.target.value) }),
         h(ui.Btn, { small: true, onClick: addRule }, '加一条'),
-        h('span', { className: 'ab-muted ab-small', style: { marginLeft: 8 } }, '「包含」找子串，「正则」按正则解释'))),
+        h('small', null, '最新添加在前')),
+    rows),
     h(ui.Card, { title: '试一下', desc: '只跑匹配逻辑，不真的发消息。' },
       h(ui.Row, { label: '测试文本' },
         h('div', { className: 'ab-flex', style: { gap: 6 } },

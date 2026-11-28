@@ -170,19 +170,13 @@ test('/rules 路由列出规则与编译错误', async () => {
   assert.ok(result.rules[1].error)
 })
 
-test('关掉总开关：中间件照常注册，但一条都不回', async () => {
-  const { middlewares, routes } = boot({ enabled: false, rules: [CONTAINS_RULE] })
-
-  // 留着注册是有意的：面板还能读规则，开关也能热切回来
-  assert.equal(middlewares.length, 1)
-  assert.ok(routes.has('GET /rules'))
-
-  const { session, sent } = sessionOf('我来打卡了')
-  let passedNext = false
-  await middlewares[0].fn(session, async () => { passedNext = true })
-
-  assert.equal(passedNext, true)
-  assert.deepEqual(sent, [])
+test('四五位数字整条匹配，可在回复里使用命中的数字', async () => {
+  const { middlewares } = boot({ rules: [{ match: 'regex', pattern: '^[0-9]{4,5}$', reply: 'https://forum.koishi.xyz/t/topic/{match}/' }] })
+  for (const [text, want] of [['12120', ['https://forum.koishi.xyz/t/topic/12120/']], ['我今天花了12120', []]]) {
+    const { session, sent } = sessionOf(text)
+    await middlewares[0].fn(session, async () => {})
+    assert.deepEqual(sent, want)
+  }
 })
 
 test('配置变更后不重载插件，新规则立即生效', async () => {

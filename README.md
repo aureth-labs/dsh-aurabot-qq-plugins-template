@@ -38,7 +38,6 @@ npm run dry-run
 | ping | 最短的指令调用路径 |
 | auto-reply | 中间件读取当前实例配置 |
 | bv-parse | 从入站消息识别视频链接 |
-| remind | 按来源平台和 Bot 安排私聊提醒 |
 | mock-adapter | 注册 Bot、模拟入站并查看发送记录 |
 
 ## 发行
