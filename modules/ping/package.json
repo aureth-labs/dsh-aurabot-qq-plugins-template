@@ -18,9 +18,9 @@
     ],
     "reloadOnConfig": true,
     "artifact": {
-      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/ping-v2.0.0-beta.1/ping-v2.0.0-beta.1.zip",
-      "sha256": "5ce8d3df921d4f611b14eb1a628ad9af92b49b9cb80bdaf29f05933f5564c74b",
-      "size": 3330
+      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/ping-v2.0.0-beta.2/ping-v2.0.0-beta.2.zip",
+      "sha256": "9fe89aef32610fdba39062594f6ff3a428938bb5357fc50baa39195dc45302c2",
+      "size": 2000
     }
   },
   "scripts": {
