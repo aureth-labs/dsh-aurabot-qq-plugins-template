@@ -1,6 +1,6 @@
 {
   "name": "ping",
-  "version": "2.0.0-beta.2",
+  "version": "2.0.0-beta.3",
   "description": "发送 ping，机器人回复 pong。",
   "type": "module",
   "private": true,
@@ -16,12 +16,7 @@
     "platforms": [
       "*"
     ],
-    "reloadOnConfig": true,
-    "artifact": {
-      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/ping-v2.0.0-beta.2/ping-v2.0.0-beta.2.zip",
-      "sha256": "9fe89aef32610fdba39062594f6ff3a428938bb5357fc50baa39195dc45302c2",
-      "size": 2000
-    }
+    "reloadOnConfig": true
   },
   "scripts": {
     "build": "node build.mjs",
