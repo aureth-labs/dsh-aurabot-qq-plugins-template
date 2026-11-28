@@ -26,7 +26,7 @@ function boot(settings = {}) {
     },
   }
 
-  apply(ctx, { middlewareEnabled: true, registerCommands: false, template: TEMPLATE, ...settings })
+  apply(ctx, { template: TEMPLATE, ...settings })
   return { middlewares, commands }
 }
 
@@ -69,7 +69,7 @@ test('没有 BV 号就调 next() 交给下一段', async () => {
 })
 
 test('bv 指令自己校验格式', async () => {
-  const { commands } = boot({ registerCommands: true })
+  const { commands } = boot({ mode: '指令加中间件' })
   const handler = commands.get('bv <id:string>')
 
   const bad = fakeSession('')
@@ -81,8 +81,8 @@ test('bv 指令自己校验格式', async () => {
   assert.deepEqual(good.sent, ['视频：https://www.bilibili.com/video/BV1xx411c7mD'])
 })
 
-test('关闭消息解析且未开启指令时，不注册处理器', () => {
-  const { middlewares, commands } = boot({ middlewareEnabled: false })
+test('仅指令模式使用配置名称且不注册中间件', () => {
+  const { middlewares, commands } = boot({ mode: '仅指令', command: '视频' })
   assert.equal(middlewares.length, 0)
-  assert.equal(commands.size, 0)
+  assert.deepEqual([...commands.keys()], ['视频 <id:string>'])
 })

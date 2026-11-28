@@ -4,8 +4,8 @@ export const name = 'bv-parse'
 const template = '点击播放喵：https://www.bilibili.com/blackboard/webplayer/mbplayer.html?bvid={{BV}}&p=1&autoplay=true'
 
 export const config = Schema.object({
-  registerCommands: Schema.boolean().default(false).title('开启 /bv 指令'),
-  middlewareEnabled: Schema.boolean().default(true).title('开启消息链接解析'),
+  mode: Schema.union(['仅指令', '仅中间件', '指令加中间件']).role('radio').default('仅中间件').title('解析方式'),
+  command: Schema.string().default('bv').title('指令名称'),
   template: Schema.string().default(template).title('回复模板（{{BV}} 为视频号）'),
 })
 
@@ -32,15 +32,19 @@ export async function resolveVideo(text: string, request = fetch): Promise<strin
   }
 }
 
-export function apply(ctx: Ctx, settings: { registerCommands: boolean; middlewareEnabled: boolean; template: string }) {
+export function apply(ctx: Ctx, settings: { mode?: string; command?: string; template: string }) {
   const lookup = (text: string) => resolveVideo(text).catch(() => undefined)
   const reply = (id: string) => (settings.template || template).replaceAll('{{BV}}', id)
-  if (settings.middlewareEnabled) ctx.middleware(async (session, next) => {
+  const mode = settings.mode || '仅中间件'
+  const command = (settings.command ?? 'bv').trim()
+  if (!['仅指令', '仅中间件', '指令加中间件'].includes(mode)) throw Error('请选择有效的解析方式')
+  if (mode !== '仅中间件' && !/^[\p{L}\p{N}_-]+$/u.test(command)) throw Error('指令名称只接受文字、数字、下划线和连字符')
+  if (mode !== '仅指令') ctx.middleware(async (session, next) => {
     const id = await lookup(String(session.content || ''))
     if (!id) return next()
     await session.send(reply(id))
   }, { name, before: 'llm' })
-  if (settings.registerCommands) ctx.command('bv <id:string>').description('解析 BV 号或 B 站短链')
+  if (mode !== '仅中间件') ctx.command(command + ' <id:string>').description('解析 BV 号或 B 站短链')
     .action(async ({ session }, value) => {
       const id = await lookup(String(value || ''))
       await session.send(id ? reply(id) : '请输入 BV 号或有效的 B 站短链')

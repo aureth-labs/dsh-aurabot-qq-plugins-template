@@ -158,11 +158,7 @@ export default function AutoReplyPanel(props: PanelProps) {
         onChange: setInstruction,
       }),
       h('button', { className: 'ab-btn primary', disabled: busy || !instruction.trim(), type: 'submit' }, busy ? '生成中…' : '发送'), editing !== null && h(ui.Btn, { small: true, disabled: busy, onClick: () => { setEditing(null); setInstruction('') } }, '取消修改')),
-    h('button', { type: 'button', className: 'ab-rule-example', onClick: () => { setEditing(null); setInstruction(example) } }, '使用示例 · 仅四至五位数字生成论坛链接'),
-    h('div', { className: 'ab-flex', style: { margin: '12px 0' } }, h('input', { type: 'search', className: 'ab-input', 'aria-label': '搜索规则', placeholder: '搜索匹配内容或回复', value: search, onChange: (e: {target: HTMLInputElement}) => setSearch(e.target.value) }),
-        h(ui.Btn, { small: true, onClick: addRule }, '加一条'),
-        h('small', null, '最新添加在前')),
-    rows),
+    h('button', { type: 'button', className: 'ab-rule-example', onClick: () => { setEditing(null); setInstruction(example) } }, '使用示例 · 仅四至五位数字生成论坛链接')),
     h(ui.Card, { title: '试一下', desc: '只跑匹配逻辑，不真的发消息。' },
       h(ui.Row, { label: '测试文本' },
         h('div', { className: 'ab-flex', style: { gap: 6 } },
@@ -174,5 +170,10 @@ export default function AutoReplyPanel(props: PanelProps) {
               setProbe(event.target.value)
             },
           }),
-          h(ui.Btn, { small: true, onClick: runProbe }, '试一下')))))
+          h(ui.Btn, { small: true, onClick: runProbe }, '试一下')))),
+    h(ui.Card, { title: '规则表' },
+    h('div', { className: 'ab-flex', style: { margin: '12px 0' } }, h('input', { type: 'search', className: 'ab-input', 'aria-label': '搜索规则', placeholder: '搜索匹配内容或回复', value: search, onChange: (e: {target: HTMLInputElement}) => setSearch(e.target.value) }),
+        h(ui.Btn, { small: true, onClick: addRule }, '加一条'),
+        h('small', null, '最新添加在前')),
+    rows))
 }
