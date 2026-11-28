@@ -18,7 +18,12 @@
     "api": 2,
     "platforms": [
       "*"
-    ]
+    ],
+    "artifact": {
+      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/auto-reply-v2.0.0-beta.7/auto-reply-v2.0.0-beta.7.zip",
+      "sha256": "5d8ca4cef0e6e55e31a048ed5558e7ee2350470f3c2418d4378da91b89238b1c",
+      "size": 8712
+    }
   },
   "scripts": {
     "build": "node build.mjs",

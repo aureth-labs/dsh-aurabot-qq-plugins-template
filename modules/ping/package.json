@@ -16,7 +16,12 @@
     "platforms": [
       "*"
     ],
-    "reloadOnConfig": true
+    "reloadOnConfig": true,
+    "artifact": {
+      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/ping-v2.0.0-beta.3/ping-v2.0.0-beta.3.zip",
+      "sha256": "1e3995f5183bfe39aef183fef0e682e51e05f77589eb5570d39bf14b4b3fc437",
+      "size": 1849
+    }
   },
   "scripts": {
     "build": "node build.mjs",
