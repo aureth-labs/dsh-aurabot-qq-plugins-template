@@ -6,7 +6,7 @@ const template = '点击播放喵：https://www.bilibili.com/blackboard/webplaye
 export const config = Schema.object({
   mode: Schema.union(['仅指令', '仅中间件', '指令加中间件']).role('radio').default('仅中间件').title('解析方式'),
   command: Schema.string().default('bv').title('指令名称'),
-  template: Schema.string().default(template).title('回复模板（{{BV}} 为视频号）'),
+  template: Schema.string().role('textarea', { rows: [2, 4] }).default(template).title('回复模板（{{BV}} 为视频号）'),
 })
 
 const videoId = /\b(BV[0-9A-Za-z]{10})\b/
