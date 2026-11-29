@@ -125,7 +125,7 @@ export default function AutoReplyPanel(props: PanelProps) {
   }
 
   function runProbe() {
-    call('/test', { text: probe })
+    call('/test', { text: probe, rules })
       .then(function (result) {
         if (result && result.matched) {
           toast('命中「' + result.matched.pattern + '」→ ' + result.matched.reply)
@@ -162,7 +162,7 @@ export default function AutoReplyPanel(props: PanelProps) {
         value: instruction,
         onChange: setInstruction,
       }),
-      h('button', { className: 'ab-btn primary', disabled: busy || !instruction.trim(), type: 'submit' }, busy ? '生成中…' : '发送'), editing !== null && h(ui.Btn, { small: true, disabled: busy, onClick: () => { setEditing(null); setInstruction('') } }, '取消修改')),
+      h('button', { className: 'ab-btn primary', disabled: busy || !instruction.trim(), type: 'submit' }, busy ? '生成中…' : 'AI生成规则'), editing !== null && h(ui.Btn, { small: true, disabled: busy, onClick: () => { setEditing(null); setInstruction('') } }, '取消修改')),
     h('button', { type: 'button', className: 'ab-rule-example', onClick: () => { setEditing(null); setInstruction(example) } }, '使用示例 · 仅四至五位数字生成论坛链接')),
     h(ui.Card, { title: '试一下', desc: '只跑匹配逻辑，不真的发消息。' },
       h(ui.Row, { label: '测试文本' },

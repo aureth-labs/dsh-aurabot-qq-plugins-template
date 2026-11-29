@@ -148,6 +148,12 @@ test('/test 路由返回命中的规则，不改状态', async () => {
   assert.equal(hit.ok, true)
   assert.equal(hit.matched.pattern, '打卡')
 
+  const draft = [{ pattern: '^[0-9]{4,5}$', match: 'regex', reply: 'https://forum.example.org/t/topic/{match}/' }]
+  const preview = text => handler({ method: 'POST', body: { text, rules: draft } })
+  assert.equal((await preview('12120')).matched.reply, 'https://forum.example.org/t/topic/12120/')
+  assert.equal((await preview('我今天花了12120')).matched, null)
+  assert.equal((await handler({ method: 'POST', body: { text: '12120' } })).matched, null)
+
   const miss = await handler({ method: 'POST', body: { text: '没事' } })
   assert.equal(miss.ok, true)
   assert.equal(miss.matched, null)

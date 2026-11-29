@@ -159,10 +159,11 @@ export function apply(ctx: Ctx, config: Config) {
   // 面板试匹配：给一段话，看会被哪条接住；不改任何状态
   ctx.server.post('/test', async (request) => {
     const body = await ctx.http.body(request)
-    const text = String(body.text || '')
+    const text = String(body.text || '').trim()
     if (!text) return { ok: false, message: '给我一段话再试' }
 
-    const hit = match(text)
+    const candidates = Array.isArray(body.rules) ? compileAll({ rules: body.rules }).rules : state.rules
+    const hit = candidates.find(rule => rule.test(text))
     if (!hit) return { ok: true, matched: null }
 
     return {
