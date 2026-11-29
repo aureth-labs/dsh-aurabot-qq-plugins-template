@@ -152,7 +152,7 @@ export default function AutoReplyPanel(props: PanelProps) {
     h(ui.Card, {
       title: '关键词自动回复',
       desc: '命中规则就直接回，不消耗模型。多条同时命中时，优先使用先添加的规则。',
-      right: h(ui.Btn, { small: true, onClick: saveRules }, '保存'),
+      right: h(ui.Btn, { small: true, onClick: saveRules }, '保存规则表'),
     },
     h('form', { className: 'ab-rule-composer', onSubmit: (e: Event) => { e.preventDefault(); generate() } },
       h(ui.SchemaField, {
@@ -161,7 +161,8 @@ export default function AutoReplyPanel(props: PanelProps) {
         value: instruction,
         onChange: setInstruction,
       }),
-      h('button', { className: 'ab-btn primary', disabled: busy || !instruction.trim(), type: 'submit' }, busy ? '生成中…' : 'AI生成规则'), editing !== null && h(ui.Btn, { small: true, disabled: busy, onClick: () => { setEditing(null); setInstruction('') } }, '取消修改')),
+      h('button', { className: 'ab-btn primary', disabled: busy || !instruction.trim(), 'aria-describedby': !instruction.trim() ? 'ab-rule-help' : undefined, type: 'submit' }, busy ? '生成中…' : 'AI生成规则'), editing !== null && h(ui.Btn, { small: true, disabled: busy, onClick: () => { setEditing(null); setInstruction('') } }, '取消修改')),
+    !instruction.trim() && h('p', { id: 'ab-rule-help', className: 'ab-muted ab-small' }, '先写下触发条件和回复内容，或使用下方示例。'),
     h('button', { type: 'button', className: 'ab-rule-example', onClick: () => { setEditing(null); setInstruction(example) } }, '使用示例 · 仅四至五位数字生成论坛链接')),
     h(ui.Card, { title: '试一下', desc: '只跑匹配逻辑，不真的发消息。' },
       h(ui.Row, { label: '测试文本' },
