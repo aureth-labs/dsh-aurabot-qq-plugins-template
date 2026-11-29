@@ -21,9 +21,9 @@
     ],
     "reloadOnConfig": true,
     "artifact": {
-      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/hello-v2.0.0-beta.4/hello-v2.0.0-beta.4.zip",
-      "sha256": "cc9ce119a83326576da3e620ae3917f8eb29de7bcc4fbd5229f28b94537b229b",
-      "size": 3409
+      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/hello-v2.0.0-beta.5/hello-v2.0.0-beta.5.zip",
+      "sha256": "74423d3a97538862b1091dba66661535042f43f7b961f03fb1b03e8d39ff1b32",
+      "size": 3345
     }
   },
   "scripts": {
