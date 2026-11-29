@@ -139,15 +139,14 @@ export default function AutoReplyPanel(props: PanelProps) {
   const shown = rules.map((rule, i) => ({ rule, i })).reverse().filter(({rule}) => (rule.pattern + ' ' + rule.reply).toLowerCase().includes(search.trim().toLowerCase()))
   const pageCount = Math.max(1, Math.ceil(shown.length / 10))
   const current = Math.min(page, pageCount - 1)
-  const rows = h('div', { style: { overflowX: 'auto', minHeight: '28rem' } }, h('table', { className: 'ab-ruletable', 'aria-label': '自动回复规则' },
+  const rows = !shown.length ? h('p', { className: 'ab-muted', role: 'status' }, rules.length ? '没有找到匹配的规则' : '还没有规则') : h('div', { style: { overflowX: 'auto' } }, h('table', { className: 'ab-ruletable', 'aria-label': '自动回复规则' },
     h('thead', null, h('tr', null, ['匹配方式', '匹配内容', '回复内容', '继续交给模型', '操作'].map(label => h('th', { key: label, scope: 'col' }, label)))),
     h('tbody', null, shown.slice(current * 10, current * 10 + 10).map(({rule, i}) => h('tr', { key: i },
       h('td', null, h(ui.Select, { value: rule.match, options: MATCH_OPTIONS, onChange: (match: Rule['match']) => patchRule(i, { match }) })),
       h('td', null, h('input', { className: 'ab-input', 'aria-label': '匹配内容 ' + (i + 1), value: rule.pattern, onChange: (e: { target: HTMLInputElement }) => patchRule(i, { pattern: e.target.value }) }), errors[rule.pattern] && h('small', { role: 'alert' }, errors[rule.pattern])),
       h('td', null, h('input', { className: 'ab-input', 'aria-label': '回复内容 ' + (i + 1), value: rule.reply, onChange: (e: { target: HTMLInputElement }) => patchRule(i, { reply: e.target.value }) })),
       h('td', null, h('input', { type: 'checkbox', 'aria-label': '继续交给模型 ' + (i + 1), checked: rule.alsoToModel, onChange: (e: { target: HTMLInputElement }) => patchRule(i, { alsoToModel: e.target.checked }) })),
-      h('td', null, h(ui.Btn, { small: true, disabled: busy, onClick: () => { setEditing(i); setInstruction(''); document.querySelector<HTMLTextAreaElement>('.ab-rule-composer textarea')?.focus() } }, 'AI 改'), h(ui.Btn, { small: true, disabled: busy, onClick: () => { setEditing(null); removeRule(i) } }, '删除'))))),
-    shown.length ? null : h('caption', null, rules.length ? '没有找到匹配的规则' : '还没有规则')))
+      h('td', null, h(ui.Btn, { small: true, disabled: busy, onClick: () => { setEditing(i); setInstruction(''); document.querySelector<HTMLTextAreaElement>('.ab-rule-composer textarea')?.focus() } }, 'AI 改'), h(ui.Btn, { small: true, disabled: busy, onClick: () => { setEditing(null); removeRule(i) } }, '删除')))))))
 
   return h('div', { className: 'ab-rule-panel' },
     h(ui.Card, {
