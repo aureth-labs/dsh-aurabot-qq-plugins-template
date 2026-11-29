@@ -4,32 +4,24 @@ declare const ui: any
 declare const call: (path: string, body?: any) => Promise<any>
 
 interface PanelProps {
+  running?: boolean
   toast(message: string, kind?: string): void
 }
 
-export default function HelloPanel(props: PanelProps) {
-  var toast = props.toast;
-  var infoState = React.useState(null);
-  var info = infoState[0];
-  var setInfo = infoState[1];
+export default function HelloPanel({ running = true, toast }: PanelProps) {
+  const [greeting, setGreeting] = React.useState(null)
+  React.useEffect(() => {
+    if (!running) return
+    let active = true
+    call('/info').then(result => {
+      if (!active) return
+      if (result.ok === false) throw Error(result.message)
+      setGreeting(result.greeting || '（空）')
+    }).catch(error => { if (active) toast(error.message, 'err') })
+    return () => { active = false }
+  }, [running])
 
-  function load() {
-    call('/info')
-      .then(function (r) { setInfo(r || {}); })
-      .catch(function (e) { toast(e.message, 'err'); });
-  }
-
-  React.useEffect(function () { load(); }, []);
-
-  var rows = info
-    ? [
-        h(ui.Row, { key: 'g', label: '问候语' }, h('code', null, info.greeting || '（空）')),
-      ]
-    : h(ui.Empty, { icon: '⏳', text: '加载中…' });
-
-  return h('div', { className: 'ab-grid' },
-    h(ui.Card, {
-      title: '示例插件',
-      desc: '这个面板只读，用来确认 /info 路由通了、面板文件被正确加载。',
-    }, rows));
+  return h(ui.Card, { title: '运行中的问候语' }, running
+    ? h(ui.Row, { label: '问候语' }, greeting ?? '读取中…')
+    : '启用后可查看机器人实际使用的问候语。')
 }

@@ -1,6 +1,6 @@
 {
   "name": "hello",
-  "version": "2.0.0-beta.4",
+  "version": "2.0.0-beta.5",
   "description": "一个 hello 指令 + 一个 hello_echo 工具 + 一个 /info 路由。",
   "type": "module",
   "private": true,
