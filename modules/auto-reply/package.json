@@ -1,6 +1,6 @@
 {
   "name": "auto-reply",
-  "version": "2.0.0-beta.8",
+  "version": "2.0.0-beta.9",
   "description": "关键词自动回复。可用自然语言生成规则、搜索和编辑规则表。",
   "type": "module",
   "private": true,
@@ -20,9 +20,9 @@
       "*"
     ],
     "artifact": {
-      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/auto-reply-v2.0.0-beta.8/auto-reply-v2.0.0-beta.8.zip",
-      "sha256": "57494ac02a453f66703d6b06aab35dcbbd541cda0fe86d7a7ec6b622151ad45c",
-      "size": 8753
+      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/auto-reply-v2.0.0-beta.9/auto-reply-v2.0.0-beta.9.zip",
+      "sha256": "1340fba1f703c9551075c198afd4512e153638de60b7f9ccd9e110914fffb323",
+      "size": 8795
     }
   },
   "scripts": {

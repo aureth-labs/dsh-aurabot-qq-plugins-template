@@ -104,6 +104,7 @@ function reportBroken(ctx: Ctx, state: RuleState) {
 }
 
 export function apply(ctx: Ctx, config: Config) {
+  const requests = 'body' in ctx.server ? ctx.server as typeof ctx.server & Pick<Ctx['http'], 'body'> : ctx.http
   let state = compileAll(settingsOf(ctx, config))
   reportBroken(ctx, state)
 
@@ -142,7 +143,7 @@ export function apply(ctx: Ctx, config: Config) {
   }))
 
   ctx.server.post('/draft', async request => {
-    const { instruction, existing } = await ctx.http.body(request)
+    const { instruction, existing } = await requests.body(request)
     if (typeof instruction !== 'string' || !instruction.trim() || instruction.length > 2000) return { ok: false, message: '请用 1–2000 字描述规则' }
     try {
       const json = await ctx.llm.generate({ text: existing ? JSON.stringify({ 原规则: existing, 修改要求: instruction.trim() }).slice(0, 6000) : instruction.trim(), maxTokens: 480, temperature: 0,
@@ -158,7 +159,7 @@ export function apply(ctx: Ctx, config: Config) {
 
   // 面板试匹配：给一段话，看会被哪条接住；不改任何状态
   ctx.server.post('/test', async (request) => {
-    const body = await ctx.http.body(request)
+    const body = await requests.body(request)
     const text = String(body.text || '').trim()
     if (!text) return { ok: false, message: '给我一段话再试' }
 
