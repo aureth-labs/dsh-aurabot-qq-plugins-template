@@ -1,6 +1,6 @@
 {
-  "name": "bv-parse",
-  "version": "2.0.0-beta.5",
+  "name": "@aurabot-plugin/bv-parse",
+  "version": "2.0.0-beta.6",
   "description": "解析 BV 号和 B 站分享短链，回复播放器链接。",
   "type": "module",
   "private": true,
@@ -11,7 +11,7 @@
     "displayName": "BV 号解析",
     "category": "tool",
     "capabilities": [],
-    "minPluginVersion": "2.0.0-beta.1",
+    "minPluginVersion": "2.0.0-beta.23",
     "api": 2,
     "platforms": [
       "*"
