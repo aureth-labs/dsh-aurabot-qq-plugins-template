@@ -1,0 +1,10 @@
+.ab-rule-panel .rule-scroll {
+  min-width: 0;
+  overflow-x: auto;
+}
+.ab-rule-panel .rule-probe {
+  gap: 6px;
+}
+.ab-rule-panel .rule-search {
+  margin-block: 12px;
+}

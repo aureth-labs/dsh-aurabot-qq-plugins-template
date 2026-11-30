@@ -9,7 +9,9 @@
 ```text
 modules/auto-reply/
   src/index.ts          插件本体（中间件 + 两个接口）
-  client/panel.ts       面板源码，build 时编成 dist/panel.js
+  client/client.ts      面板入口，构建产物为 dist/panel.js
+  client/Panel.tsx      React 面板组件
+  client/panel.css      面板样式
   test/                 单测，不进发布包
 ```
 
