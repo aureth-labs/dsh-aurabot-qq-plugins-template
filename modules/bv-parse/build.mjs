@@ -1,5 +1,5 @@
 // src/*.ts → lib/（后台）。
-// 没有面板代码，所以不跑 client 那一半；要加面板就照 hello 的 build.mjs 抄。
+// 没有面板代码，所以不跑 client 那一半。
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, rmSync } from 'node:fs'

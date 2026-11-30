@@ -17,14 +17,14 @@ export function apply(ctx: Ctx, config: { greeting: string }) {
 }
 ```
 
-从 `modules/hello` 复制一份开始，改目录名、`package.json` 的 name 和插件导出的 name。作者只写包名，市场根据来源生成 `owner/name`。配置表单由 Schema 生成。需要展示业务数据时，可以参考 hello 的自定义页面和 HTTP 接口。
+从 `modules/ping` 复制一份开始，改目录名、`package.json` 的 name 和插件导出的 name。作者只写包名，市场根据来源生成 `owner/name`。配置表单由 Schema 生成。
 
 ## 编译和试运行
 
 ```sh
-npm --prefix modules/hello install
-npm --prefix modules/hello run check
-npm --prefix modules/hello run build
+npm --prefix modules/ping install
+npm --prefix modules/ping run check
+npm --prefix modules/ping run build
 npm run dry-run
 ```
 
@@ -34,7 +34,6 @@ npm run dry-run
 
 | 目录 | 可以参考的写法 |
 | --- | --- |
-| hello | 声明配置、指令、AI 工具和自定义页面 |
 | ping | 最短的指令调用路径 |
 | auto-reply | 中间件读取当前实例配置 |
 | bv-parse | 从入站消息识别视频链接 |
