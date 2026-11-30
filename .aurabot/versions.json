@@ -1,6 +1,5 @@
 {
-  "auto-reply": "2.0.0-beta.10",
-  "bv-parse": "2.0.0-beta.5",
-  "hello": "2.0.0-beta.5",
-  "ping": "2.0.0-beta.3"
+  "@aurabot-plugin/auto-reply": "2.0.0-beta.11",
+  "@aurabot-plugin/bv-parse": "2.0.0-beta.6",
+  "@aurabot-plugin/ping": "2.0.0-beta.4"
 }

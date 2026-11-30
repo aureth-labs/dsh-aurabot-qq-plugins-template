@@ -18,9 +18,9 @@
     ],
     "reloadOnConfig": true,
     "artifact": {
-      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/bv-parse-v2.0.0-beta.5/bv-parse-v2.0.0-beta.5.zip",
-      "sha256": "ef7a52a8c4e92d44855dedc4f525f92625c55ed5e4eea61c44c8e04c083235c7",
-      "size": 3524
+      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-bv-parse-v2.0.0-beta.6/aurabot-plugin-bv-parse-v2.0.0-beta.6.zip",
+      "sha256": "1968c76aff5c2767f2fac5392da0e2fbdabf7d82d92a189b34856f9b134c3bc9",
+      "size": 3528
     }
   },
   "scripts": {
