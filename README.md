@@ -19,6 +19,8 @@ export function apply(ctx: Ctx, config: { greeting: string }) {
 
 从 `modules/ping` 复制一份开始，改目录名、`package.json` 的 name 和插件导出的 name。在包清单中使用完整作用域名，例如 `@aurabot-plugin/ping`。配置表单由 Schema 生成。
 
+如果新插件提供服务，按服务给包起名。例如 Puppeteer 浏览器服务用 `@my-scope/puppeteer`，数据库驱动用 `@my-scope/database-xxx`，后缀写存储后端。其他类别见[社区服务插件命名](https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/market-publish#社区服务插件命名)。
+
 ## 编译和试运行
 
 ```sh
