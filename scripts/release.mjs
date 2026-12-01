@@ -1,12 +1,12 @@
 // 只构建「package.json 里 version 变过」的模块，构建完发 Release，再把产物地址回写进 package.json。
 //
-//   node scripts/release.mjs             CI：构建 → 打 zip → 发 Release → 回写 artifact → 提交
-//   node scripts/release.mjs --dry-run   本地：只构建和打包到 dist/，不发 Release、不提交
+//   pnpm run release             CI：构建 → 打 zip → 发 Release → 回写 artifact → 提交
+//   pnpm run dry-run             本地：只构建和打包到 dist/，不发 Release、不提交
 
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { basename, delimiter, dirname, join, relative, sep } from 'node:path'
+import { basename, dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { crc32, deflateRawSync } from 'node:zlib'
 
@@ -32,15 +32,9 @@ function previewOwner() {
 }
 
 function run(cmd, args, cwd) {
-  const env = { ...process.env }
-  if (args.includes('--ignore-scripts')) delete env.npm_config_allow_scripts
-  if (cmd === 'npm' && process.platform === 'win32') {
-    const cli = [env.npm_execpath, ...[dirname(process.execPath), ...(env.PATH || '').split(delimiter)]
-      .map(dir => join(dir, 'node_modules/npm/bin/npm-cli.js'))]
-      .find(path => path && basename(path) === 'npm-cli.js' && existsSync(path))
-    if (!cli) throw new Error('找不到 npm-cli.js，请通过 npm 运行构建')
-    execFileSync(process.execPath, [cli, ...args], { cwd, env, stdio: 'inherit' })
-  } else execFileSync(cmd, args, { cwd, env, stdio: 'inherit' })
+  if (cmd === 'pnpm' && process.env.npm_execpath) {
+    execFileSync(process.execPath, [process.env.npm_execpath, ...args], { cwd, stdio: 'inherit' })
+  } else execFileSync(cmd, args, { cwd, stdio: 'inherit' })
 }
 
 /** 最小的 zip 写入：文件顺序、时间都固定，同样内容得到同样的字节。 */
@@ -119,9 +113,7 @@ function ensureRelease(tag, asset, sha256) {
 }
 
 async function buildAndPackage(dir, pkg) {
-  if (existsSync(join(dir, 'package-lock.json'))) run('npm', ['ci', '--ignore-scripts'], dir)
-  else run('npm', ['install', '--ignore-scripts', '--no-package-lock'], dir)
-  run('npm', ['run', 'build'], dir)
+  run('pnpm', ['run', 'build'], dir)
 
   const main = pkg.main || 'lib/index.js'
   const files = collect(dir, main)

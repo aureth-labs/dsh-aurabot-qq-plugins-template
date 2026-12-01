@@ -7,7 +7,10 @@
   "license": "MIT",
   "scripts": {
     "release": "node scripts/release.mjs",
-    "dry-run": "node scripts/release.mjs --dry-run"
-  }
+    "dry-run": "node scripts/release.mjs --dry-run",
+    "check": "pnpm -r run check",
+    "test": "pnpm -r run test",
+    "build": "pnpm -r run build"
+  },
+  "packageManager": "pnpm@11.1.2"
 }
-

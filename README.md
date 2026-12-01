@@ -22,10 +22,10 @@ export function apply(ctx: Ctx, config: { greeting: string }) {
 ## 编译和试运行
 
 ```sh
-npm --prefix modules/ping install
-npm --prefix modules/ping run check
-npm --prefix modules/ping run build
-npm run dry-run
+pnpm install --frozen-lockfile
+pnpm --dir modules/ping run check
+pnpm --dir modules/ping run build
+pnpm run dry-run
 ```
 
 本地开发可把源码包放入控制台显示的本地插件目录。入口由 package.json 的 main 指定；使用源码热重载时将它设为 `src/index.ts`。保存后宿主重新加载插件并回收原实例的监听和定时器。发行清单的 main 应指向编译产物，例如 `lib/index.js`。
@@ -34,13 +34,14 @@ npm run dry-run
 
 | 目录 | 可以参考的写法 |
 | --- | --- |
+| remind | 会话目标和随插件卸载自动取消的定时器 |
 | ping | 最短的指令调用路径 |
 | auto-reply | 中间件、规则测试接口、TSX 配置面板 |
 | bv-parse | 从入站消息识别视频链接 |
 
 ## 发行
 
-`npm run dry-run` 将 ZIP 写入根目录的 dist。正式发布由仓库工作流根据插件版本生成 Release，并将下载地址、字节数和 SHA-256 写回各包清单。将该清单的稳定链接交给市场收录。
+`pnpm run dry-run` 将 ZIP 写入根目录的 dist。正式发布由仓库工作流根据插件版本生成 Release，并将下载地址、字节数和 SHA-256 写回各包清单。将该清单的稳定链接交给市场收录。
 
 
 ## 面板与编辑器类型

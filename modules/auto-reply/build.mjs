@@ -15,6 +15,7 @@ await build({
   entryPoints: ['client/client.ts'],
   outfile: 'dist/panel.js',
   bundle: true,
+  alias: { react: './host-react.js' },
   format: 'iife',
   globalName: 'AuraPanel',
   footer: { js: 'return AuraPanel.default;' },

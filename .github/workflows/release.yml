@@ -6,6 +6,9 @@ on:
     paths:
       - 'modules/**'
       - 'scripts/**'
+      - 'vendor/**'
+      - 'pnpm-*.yaml'
+      - 'package.json'
   workflow_dispatch:
 
 permissions:
@@ -24,7 +27,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check
+      - run: pnpm test
       - name: 构建并发布版本变过的模块
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/release.mjs
+        run: pnpm run release

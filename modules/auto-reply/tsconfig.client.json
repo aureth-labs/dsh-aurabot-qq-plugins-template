@@ -13,8 +13,7 @@
     ],
     "strict": true,
     "skipLibCheck": true,
-    "noEmit": true,
-    "allowUmdGlobalAccess": true
+    "noEmit": true
   },
   "include": [
     "client"
