@@ -20,13 +20,13 @@ function boot(settings = {}) {
       return () => {}
     },
     server: {
+      body: async request => request?.body || {},
       get: register('GET'),
       post: register('POST'),
       put: register('PUT'),
       patch: register('PATCH'),
       delete: register('DELETE'),
     },
-    http: { body: async request => request?.body || {} },
     get config() { return live },
     on: (event, handler) => {
       listeners.set(event, handler)
