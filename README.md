@@ -17,7 +17,7 @@ export function apply(ctx: Ctx, config: { greeting: string }) {
 }
 ```
 
-从 `modules/ping` 复制一份开始，改目录名、`package.json` 的 name 和插件导出的 name。在包清单中使用完整作用域名，例如 `@aurabot-plugin/ping`。配置表单由 Schema 生成。
+从 `modules/ping` 复制一份开始，改目录名、`package.json` 的 name 和插件导出的 name。社区插件使用 GitHub 用户或组织名作为包的作用域，例如 `@your-org/ping`。模板中的 `@aurabot-plugin` 是官方作用域。配置表单由 Schema 生成。
 
 如果新插件提供服务，按服务给包起名。例如 Puppeteer 浏览器服务用 `@my-scope/puppeteer`，数据库驱动用 `@my-scope/database-xxx`，后缀写存储后端。其他类别见[社区服务插件命名](https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/market-publish#社区服务插件命名)。
 
@@ -44,6 +44,8 @@ pnpm run dry-run
 ## 发行
 
 `pnpm run dry-run` 将 ZIP 写入根目录的 dist。正式发布由仓库工作流根据插件版本生成 Release，并将下载地址、字节数和 SHA-256 写回各包清单。将该清单的稳定链接交给市场收录。
+
+Release 会先检查所有插件的 `package.json`，包括版本号保持不变的插件。首次发布可以省略 `aurabot.artifact`，由打包步骤生成。上传前会用实际 ZIP 的地址、大小和哈希再次检查清单，并按市场构建器生成索引条目。校验失败时，在 Actions 对应步骤可看到文件、字段和原因。两份发布规范见市场仓库的 [package.schema.json](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/main/schemas/package.schema.json) 和 [market.schema.json](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/main/schemas/market.schema.json)。
 
 
 ## 面板与编辑器类型
