@@ -1,6 +1,6 @@
 {
   "name": "@aurabot-plugin/bv-parse",
-  "version": "2.0.0-beta.7",
+  "version": "2.0.0-beta.8",
   "description": "解析 BV 号和 B 站分享短链，回复播放器链接。",
   "type": "module",
   "private": true,
@@ -11,17 +11,12 @@
     "displayName": "BV 号解析",
     "category": "tool",
     "capabilities": [],
-    "minPluginVersion": "2.0.0-beta.25",
+    "minPluginVersion": "2.0.0-beta.26",
     "api": 3,
     "platforms": [
       "*"
     ],
-    "reloadOnConfig": true,
-    "artifact": {
-      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-bv-parse-v2.0.0-beta.7/aurabot-plugin-bv-parse-v2.0.0-beta.7.zip",
-      "sha256": "be96191056052471fe49ee2f81ca49066ba318bdc619dbb6dede5837de50f147",
-      "size": 3560
-    }
+    "reloadOnConfig": true
   },
   "scripts": {
     "postinstall": "aurabot-build-sdk",

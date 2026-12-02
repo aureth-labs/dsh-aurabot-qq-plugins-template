@@ -1,6 +1,6 @@
 {
   "name": "@aurabot-plugin/ping",
-  "version": "2.0.0-beta.5",
+  "version": "2.0.0-beta.6",
   "description": "发送 ping，机器人回复 pong。",
   "type": "module",
   "private": true,
@@ -11,17 +11,12 @@
     "displayName": "探活",
     "category": "tool",
     "capabilities": [],
-    "minPluginVersion": "2.0.0-beta.25",
+    "minPluginVersion": "2.0.0-beta.26",
     "api": 3,
     "platforms": [
       "*"
     ],
-    "reloadOnConfig": true,
-    "artifact": {
-      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-ping-v2.0.0-beta.5/aurabot-plugin-ping-v2.0.0-beta.5.zip",
-      "sha256": "8bf6571c3a3e80da323767047c05cb1461b67b3fceea9e9d1a524c2d40e2d2d9",
-      "size": 1877
-    }
+    "reloadOnConfig": true
   },
   "scripts": {
     "postinstall": "aurabot-build-sdk",
