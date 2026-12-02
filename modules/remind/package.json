@@ -1,6 +1,6 @@
 {
   "name": "@aurabot-plugin/remind",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "在当前会话设置稍后送达的提醒。",
   "type": "module",
   "private": true,
@@ -11,17 +11,12 @@
     "displayName": "定时提醒",
     "category": "tool",
     "capabilities": [],
-    "minPluginVersion": "2.0.0-beta.23",
-    "api": 2,
+    "minPluginVersion": "2.0.0-beta.25",
+    "api": 3,
     "platforms": [
       "*"
     ],
-    "reloadOnConfig": true,
-    "artifact": {
-      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-remind-v0.1.0/aurabot-plugin-remind-v0.1.0.zip",
-      "sha256": "7e68fab5cada6945a06f16e9e39f80abe3d294f2158ea9a72a47ce575537fabd",
-      "size": 2245
-    }
+    "reloadOnConfig": true
   },
   "scripts": {
     "build": "node build.mjs",
@@ -29,10 +24,10 @@
     "test": "pnpm run build && node --test \"test/*.test.mjs\""
   },
   "devDependencies": {
-    "@aurabot/plugin-api": "file:../../vendor/aurabot-plugin-api-2.0.0-beta.27.tgz",
+    "@aurabot/plugin-api": "file:../../vendor/aurabot-plugin-api-2.0.0-beta.31.tgz",
     "@types/node": "^22.20.5",
-    "typescript": "^5.6.3",
-    "minato": "4.0.1"
+    "minato": "4.0.1",
+    "typescript": "^5.6.3"
   },
   "packageManager": "pnpm@11.1.2"
 }

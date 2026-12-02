@@ -7,7 +7,7 @@ test('到时将提醒发送到原群', async () => {
   const sent = []
   const ctx = {
     command: () => ({ description: () => ({ action: fn => { handler = fn } }) }),
-    setTimeout: (ms, fn) => { assert.equal(ms, 60000); timer = fn },
+    setTimeout: (fn, ms) => { assert.equal(ms, 60000); timer = fn },
     bots: { get: () => ({ status: 'online', sendMessage: (...args) => sent.push(args) }) },
   }
   apply(ctx)

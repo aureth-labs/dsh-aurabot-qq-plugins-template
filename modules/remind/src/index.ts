@@ -12,12 +12,12 @@ export function apply(ctx: Ctx) {
         return session.send('请填写 0 到 1440 之间的正数分钟和提醒内容。')
       }
       const target: Target = session.target
-      ctx.setTimeout(delay * 60_000, async () => {
+      ctx.setTimeout(async () => {
         const bot = ctx.bots.get(target.botId, target.platform)
         if (bot?.status !== 'online') return
         if (target.type === 'private') await bot.sendPrivateMessage(target.id, text)
         else await bot.sendMessage(target.id, text)
-      })
+      }, delay * 60_000)
       return session.send('已设置提醒。')
     })
 }

@@ -1,6 +1,6 @@
 {
   "name": "@aurabot-plugin/auto-reply",
-  "version": "2.0.0-beta.12",
+  "version": "2.0.0-beta.13",
   "description": "关键词自动回复。可用自然语言生成规则、搜索和编辑规则表。",
   "type": "module",
   "private": true,
@@ -14,16 +14,11 @@
     "capabilities": [
       "plugin-config"
     ],
-    "minPluginVersion": "2.0.0-beta.23",
-    "api": 2,
+    "minPluginVersion": "2.0.0-beta.25",
+    "api": 3,
     "platforms": [
       "*"
-    ],
-    "artifact": {
-      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-auto-reply-v2.0.0-beta.12/aurabot-plugin-auto-reply-v2.0.0-beta.12.zip",
-      "sha256": "7126fefd35402df079ad2ed746d0d661382d331c43dfba752092b4bf8a445f9e",
-      "size": 9524
-    }
+    ]
   },
   "scripts": {
     "build": "node build.mjs",
@@ -31,7 +26,7 @@
     "test": "pnpm run build && node --test \"test/*.test.mjs\""
   },
   "devDependencies": {
-    "@aurabot/plugin-api": "file:../../vendor/aurabot-plugin-api-2.0.0-beta.27.tgz",
+    "@aurabot/plugin-api": "file:../../vendor/aurabot-plugin-api-2.0.0-beta.31.tgz",
     "@types/node": "^22.20.5",
     "@types/react": "^19.3.3",
     "esbuild": "^0.28.2",

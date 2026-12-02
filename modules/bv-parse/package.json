@@ -1,6 +1,6 @@
 {
   "name": "@aurabot-plugin/bv-parse",
-  "version": "2.0.0-beta.6",
+  "version": "2.0.0-beta.7",
   "description": "解析 BV 号和 B 站分享短链，回复播放器链接。",
   "type": "module",
   "private": true,
@@ -11,17 +11,12 @@
     "displayName": "BV 号解析",
     "category": "tool",
     "capabilities": [],
-    "minPluginVersion": "2.0.0-beta.23",
-    "api": 2,
+    "minPluginVersion": "2.0.0-beta.25",
+    "api": 3,
     "platforms": [
       "*"
     ],
-    "reloadOnConfig": true,
-    "artifact": {
-      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-bv-parse-v2.0.0-beta.6/aurabot-plugin-bv-parse-v2.0.0-beta.6.zip",
-      "sha256": "1968c76aff5c2767f2fac5392da0e2fbdabf7d82d92a189b34856f9b134c3bc9",
-      "size": 3528
-    }
+    "reloadOnConfig": true
   },
   "scripts": {
     "build": "node build.mjs",
@@ -29,7 +24,7 @@
     "test": "pnpm run build && node --test \"test/*.test.mjs\""
   },
   "devDependencies": {
-    "@aurabot/plugin-api": "file:../../vendor/aurabot-plugin-api-2.0.0-beta.27.tgz",
+    "@aurabot/plugin-api": "file:../../vendor/aurabot-plugin-api-2.0.0-beta.31.tgz",
     "@types/node": "^22.20.5",
     "typescript": "^5.6.3"
   },
