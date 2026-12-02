@@ -1,6 +1,6 @@
 {
   "name": "@aurabot-plugin/remind",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "在当前会话设置稍后送达的提醒。",
   "type": "module",
   "private": true,
@@ -16,12 +16,7 @@
     "platforms": [
       "*"
     ],
-    "reloadOnConfig": true,
-    "artifact": {
-      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-remind-v0.2.0/aurabot-plugin-remind-v0.2.0.zip",
-      "sha256": "badb46c865ce42c9a9afebbbbaa429d28f80b492fd2835032ee154e5ab5107e4",
-      "size": 2247
-    }
+    "reloadOnConfig": true
   },
   "scripts": {
     "postinstall": "aurabot-build-sdk",
@@ -30,7 +25,7 @@
     "test": "pnpm run build && node --test \"test/*.test.mjs\""
   },
   "devDependencies": {
-    "@aurabot/plugin-api": "github:aureth-labs/dsh-aurabot-qq-v2#plugin-api-v2.0.0-beta.33",
+    "@aurabot/plugin-api": "github:aureth-labs/dsh-aurabot-qq-v2#plugin-api-v2.0.0-beta.34",
     "@types/node": "^22.20.5",
     "minato": "4.0.1",
     "typescript": "^5.6.3"
