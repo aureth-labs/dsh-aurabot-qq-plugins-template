@@ -1,6 +1,34 @@
 {
-  "@aurabot-plugin/auto-reply": "2.0.0-beta.15",
-  "@aurabot-plugin/bv-parse": "2.0.0-beta.9",
-  "@aurabot-plugin/ping": "2.0.0-beta.7",
-  "@aurabot-plugin/remind": "0.2.1"
+  "@aurabot-plugin/auto-reply": {
+    "version": "2.0.0-beta.15",
+    "artifact": {
+      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-auto-reply-v2.0.0-beta.15/aurabot-plugin-auto-reply-v2.0.0-beta.15.zip",
+      "sha256": "66f01ac329a440576864dc54a985d1f6a6a5e622e49718a74ccc3257bf380ae1",
+      "size": 9572
+    }
+  },
+  "@aurabot-plugin/bv-parse": {
+    "version": "2.0.0-beta.9",
+    "artifact": {
+      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-bv-parse-v2.0.0-beta.9/aurabot-plugin-bv-parse-v2.0.0-beta.9.zip",
+      "sha256": "93f05c6b58a75d8c68bfaec93bc202cf28ded8829c5a3bfa0300cf7b458659a6",
+      "size": 3588
+    }
+  },
+  "@aurabot-plugin/ping": {
+    "version": "2.0.0-beta.7",
+    "artifact": {
+      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-ping-v2.0.0-beta.7/aurabot-plugin-ping-v2.0.0-beta.7.zip",
+      "sha256": "f53debae8307b4822d5c5c17c63e045b0ec543420a77d8625601e9c45a377179",
+      "size": 1906
+    }
+  },
+  "@aurabot-plugin/remind": {
+    "version": "0.2.1",
+    "artifact": {
+      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-remind-v0.2.1/aurabot-plugin-remind-v0.2.1.zip",
+      "sha256": "391330e03e3831e7ec0a0fe43a3e1ad45941eb957fb8815702ba7a64dde21868",
+      "size": 2272
+    }
+  }
 }
