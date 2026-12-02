@@ -1,6 +1,7 @@
 import { Schema, type Ctx, type Session } from '@aurabot/plugin-api'
 
 export const name = 'auto-reply'
+export const usage = '添加关键词和回复内容，测试匹配结果后保存。命中规则时机器人直接回复；需要模型继续处理时，开启对应规则的选项。'
 
 export interface Rule {
   pattern: string
