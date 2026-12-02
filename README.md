@@ -1,4 +1,4 @@
-# AuraBot V2 插件模板
+# AuraBot 插件模板（API 3）
 
 一个目录对应一个可独立安装的插件。开发时从 `@aurabot/plugin-api` 导入类型、Schema、消息元素和 Bot 基类。各插件在 `devDependencies` 中引用主框架的 SDK 源码标签。安装插件开发依赖时，`aurabot-build-sdk` 将 TypeScript 源码编译为 JavaScript 和类型声明；同一工作区共用编译结果。宿主在运行时提供这些接口。
 
