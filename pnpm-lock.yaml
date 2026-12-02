@@ -11,8 +11,8 @@ importers:
   modules/auto-reply:
     devDependencies:
       '@aurabot/plugin-api':
-        specifier: github:aureth-labs/dsh-aurabot-qq-v2#plugin-api-v2.0.0-beta.32
-        version: https://codeload.github.com/aureth-labs/dsh-aurabot-qq-v2/tar.gz/8001bfcb2cf8ce5e3fa49bfce3ba9eea604910b0
+        specifier: github:aureth-labs/dsh-aurabot-qq-v2#plugin-api-v2.0.0-beta.33
+        version: https://codeload.github.com/aureth-labs/dsh-aurabot-qq-v2/tar.gz/28e8ca19a102a60d58d5cbb5816841e58e4154d8
       '@types/node':
         specifier: ^22.20.5
         version: 22.20.7
@@ -29,8 +29,8 @@ importers:
   modules/bv-parse:
     devDependencies:
       '@aurabot/plugin-api':
-        specifier: github:aureth-labs/dsh-aurabot-qq-v2#plugin-api-v2.0.0-beta.32
-        version: https://codeload.github.com/aureth-labs/dsh-aurabot-qq-v2/tar.gz/8001bfcb2cf8ce5e3fa49bfce3ba9eea604910b0
+        specifier: github:aureth-labs/dsh-aurabot-qq-v2#plugin-api-v2.0.0-beta.33
+        version: https://codeload.github.com/aureth-labs/dsh-aurabot-qq-v2/tar.gz/28e8ca19a102a60d58d5cbb5816841e58e4154d8
       '@types/node':
         specifier: ^22.20.5
         version: 22.20.7
@@ -41,8 +41,8 @@ importers:
   modules/ping:
     devDependencies:
       '@aurabot/plugin-api':
-        specifier: github:aureth-labs/dsh-aurabot-qq-v2#plugin-api-v2.0.0-beta.32
-        version: https://codeload.github.com/aureth-labs/dsh-aurabot-qq-v2/tar.gz/8001bfcb2cf8ce5e3fa49bfce3ba9eea604910b0
+        specifier: github:aureth-labs/dsh-aurabot-qq-v2#plugin-api-v2.0.0-beta.33
+        version: https://codeload.github.com/aureth-labs/dsh-aurabot-qq-v2/tar.gz/28e8ca19a102a60d58d5cbb5816841e58e4154d8
       '@types/node':
         specifier: ^22.20.5
         version: 22.20.7
@@ -53,8 +53,8 @@ importers:
   modules/remind:
     devDependencies:
       '@aurabot/plugin-api':
-        specifier: github:aureth-labs/dsh-aurabot-qq-v2#plugin-api-v2.0.0-beta.32
-        version: https://codeload.github.com/aureth-labs/dsh-aurabot-qq-v2/tar.gz/8001bfcb2cf8ce5e3fa49bfce3ba9eea604910b0
+        specifier: github:aureth-labs/dsh-aurabot-qq-v2#plugin-api-v2.0.0-beta.33
+        version: https://codeload.github.com/aureth-labs/dsh-aurabot-qq-v2/tar.gz/28e8ca19a102a60d58d5cbb5816841e58e4154d8
       '@types/node':
         specifier: ^22.20.5
         version: 22.20.7
@@ -67,9 +67,9 @@ importers:
 
 packages:
 
-  '@aurabot/plugin-api@https://codeload.github.com/aureth-labs/dsh-aurabot-qq-v2/tar.gz/8001bfcb2cf8ce5e3fa49bfce3ba9eea604910b0':
-    resolution: {gitHosted: true, integrity: sha512-8FXp8J8QDQa1dTKrYMTVJ+4EGMeSLMt46qBbwvC5sU3qUwhfAuSjTyXxHlYKsGPgvy+LKkJ2yB0xpBFwuZenMQ==, tarball: https://codeload.github.com/aureth-labs/dsh-aurabot-qq-v2/tar.gz/8001bfcb2cf8ce5e3fa49bfce3ba9eea604910b0}
-    version: 2.0.0-beta.32
+  '@aurabot/plugin-api@https://codeload.github.com/aureth-labs/dsh-aurabot-qq-v2/tar.gz/28e8ca19a102a60d58d5cbb5816841e58e4154d8':
+    resolution: {gitHosted: true, integrity: sha512-9+6oJO3xrcldyDtaCNf8ZnOXGIIbwg+NzS4gxA+Mgl+LGeI4gmwudpt8nm/3kXgiBql5IJ4IbGrAXPuZL0e9ag==, tarball: https://codeload.github.com/aureth-labs/dsh-aurabot-qq-v2/tar.gz/28e8ca19a102a60d58d5cbb5816841e58e4154d8}
+    version: 2.0.0-beta.33
     engines: {node: '>=22.18'}
     hasBin: true
 
@@ -480,7 +480,7 @@ packages:
 
 snapshots:
 
-  '@aurabot/plugin-api@https://codeload.github.com/aureth-labs/dsh-aurabot-qq-v2/tar.gz/8001bfcb2cf8ce5e3fa49bfce3ba9eea604910b0':
+  '@aurabot/plugin-api@https://codeload.github.com/aureth-labs/dsh-aurabot-qq-v2/tar.gz/28e8ca19a102a60d58d5cbb5816841e58e4154d8':
     dependencies:
       '@types/node': 22.20.7
       cordis: 4.0.0-rc.3
