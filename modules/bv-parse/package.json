@@ -16,7 +16,12 @@
     "platforms": [
       "*"
     ],
-    "reloadOnConfig": true
+    "reloadOnConfig": true,
+    "artifact": {
+      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-bv-parse-v2.0.0-beta.8/aurabot-plugin-bv-parse-v2.0.0-beta.8.zip",
+      "sha256": "a55f988cb6dabc5d24ef479d83b62c6e7eb010f3499030c6d7fc664aaff904bd",
+      "size": 3587
+    }
   },
   "scripts": {
     "postinstall": "aurabot-build-sdk",
