@@ -71,7 +71,8 @@ export async function recordDelivery(ctx: Ctx, target: Target, text: string, day
 
 export function checkReminderSource(ctx: Ctx, url: URL) {
   ctx.setInterval(60_000, async () => {
-    const response = await fetch(url, { method: 'HEAD', signal: ctx.signal })
+    if (!ctx.http) return
+    const response = await ctx.http.head(url)
     if (!response.ok) ctx.logger.warn('提醒服务响应 ' + response.status)
   })
 }
