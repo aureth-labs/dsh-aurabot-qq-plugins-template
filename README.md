@@ -1,6 +1,6 @@
 # AuraBot V2 插件模板
 
-一个目录对应一个可独立安装的插件。开发时从 `@aurabot/plugin-api` 导入类型、Schema、消息元素和 Bot 基类。模板的 `vendor/` 保存与框架同版的 SDK 包，宿主运行时提供这些接口。
+一个目录对应一个可独立安装的插件。开发时从 `@aurabot/plugin-api` 导入类型、Schema、消息元素和 Bot 基类。各插件在 `devDependencies` 中引用主框架的 SDK 标签，包管理器在开发时安装，宿主在运行时提供这些接口。
 
 ## 写第一个指令
 
@@ -52,4 +52,4 @@ Release 会先检查所有插件的 `package.json`，包括版本号保持不变
 
 参考 `modules/auto-reply/client/`。在 `client.ts` 导出入口，在 `Panel.tsx` 写组件，在 `panel.css` 写样式。后端通过 `ctx.server` 提供面板调用的路由。
 
-SDK 统一从 `@aurabot/plugin-api` 导入。VS Code 中对 `Ctx`、`Session` 或 `Bot` 使用「转到定义」，即可进入对应的声明文件。模板仓根目录的 `vendor/` 随示例提供开发依赖。
+SDK 统一从 `@aurabot/plugin-api` 导入。VS Code 中对 `Ctx`、`Session` 或 `Bot` 使用「转到定义」，即可进入对应的声明文件。复制单个示例时保留其 `package.json` 中的 SDK 依赖即可。

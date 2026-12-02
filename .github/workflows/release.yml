@@ -7,7 +7,6 @@ on:
       - 'modules/**'
       - 'scripts/**'
       - '.github/workflows/release.yml'
-      - 'vendor/**'
       - 'pnpm-*.yaml'
       - 'package.json'
   workflow_dispatch:
