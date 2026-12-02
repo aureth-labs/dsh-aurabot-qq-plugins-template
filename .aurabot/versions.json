@@ -1,6 +1,6 @@
 {
-  "@aurabot-plugin/auto-reply": "2.0.0-beta.12",
-  "@aurabot-plugin/bv-parse": "2.0.0-beta.6",
-  "@aurabot-plugin/ping": "2.0.0-beta.4",
-  "@aurabot-plugin/remind": "0.1.0"
+  "@aurabot-plugin/auto-reply": "2.0.0-beta.13",
+  "@aurabot-plugin/bv-parse": "2.0.0-beta.7",
+  "@aurabot-plugin/ping": "2.0.0-beta.5",
+  "@aurabot-plugin/remind": "0.2.0"
 }

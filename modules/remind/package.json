@@ -16,7 +16,12 @@
     "platforms": [
       "*"
     ],
-    "reloadOnConfig": true
+    "reloadOnConfig": true,
+    "artifact": {
+      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-remind-v0.2.0/aurabot-plugin-remind-v0.2.0.zip",
+      "sha256": "badb46c865ce42c9a9afebbbbaa429d28f80b492fd2835032ee154e5ab5107e4",
+      "size": 2247
+    }
   },
   "scripts": {
     "build": "node build.mjs",
