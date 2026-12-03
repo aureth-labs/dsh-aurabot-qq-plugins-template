@@ -2,7 +2,7 @@ import { Schema, type Ctx } from '@aurabot/plugin-api'
 
 export const name = 'bv-parse'
 export const usage = '把 BV 号、哔哩哔哩视频链接或 `b23.tv` 短链发到聊天里即可解析。可切换为指令模式，并在回复模板中用 `{{BV}}` 插入视频号。'
-const template = '点击播放喵：https://www.bilibili.com/blackboard/webplayer/mbplayer.html?bvid={{BV}}&p=1&autoplay=true'
+const template = '点击播放喵：bilibili.com/blackboard/webplayer/mbplayer.html?bvid={{BV}}&p=1&autoplay=true'
 
 export const config = Schema.object({
   mode: Schema.union(['仅指令', '仅中间件', '指令加中间件']).role('radio').default('仅中间件').title('解析方式'),
