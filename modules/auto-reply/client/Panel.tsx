@@ -291,10 +291,12 @@ export default function AutoReplyPanel(props: PanelProps) {
         >
           <ui.SchemaField
             field={{
-              ...ui.Schema.string()
-                .role('textarea', { rows: [2, 4] })
-                .title('用自然语言描述自动回复规则')
-                .toField('instruction'),
+              ...ui.schemaToField(
+                ui.Schema.string()
+                  .role('textarea', { rows: [2, 4] })
+                  .title('用自然语言描述自动回复规则'),
+                'instruction',
+              ),
               placeholder:
                 editing === null
                   ? '希望收到什么消息时，回复什么？'

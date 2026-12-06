@@ -4,11 +4,11 @@ interface TextField { placeholder?: string }
 interface FieldBuilder {
   role(name: string, options: { rows: number[] }): FieldBuilder
   title(text: string): FieldBuilder
-  toField(key: string): TextField
 }
 declare global {
   const ui: {
     Schema: { string(): FieldBuilder }
+    schemaToField(schema: FieldBuilder, key: string): TextField
     SchemaField: ComponentType<{ field: TextField; value: string; onChange(value: string): void }>
     Select<T extends string>(props: { value: T; options: { value: T; label: string }[]; onChange(value: T): void }): React.ReactElement
     Card: ComponentType<{ title: string; desc?: string; right?: ReactNode; children?: ReactNode }>

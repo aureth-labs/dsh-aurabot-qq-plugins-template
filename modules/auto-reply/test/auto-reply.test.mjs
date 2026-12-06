@@ -63,7 +63,7 @@ const CONTAINS_RULE = { pattern: '打卡', reply: '收到，{user} 已打卡', m
 
 test('导出的是 V2 插件入口', () => {
   assert.equal(name, 'auto-reply')
-  assert.equal(config.kind, 'object')
+  assert.equal(config.type, 'object')
   assert.equal(typeof apply, 'function')
 })
 
