@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { name, config, apply } from '../lib/index.js'
+import { name, config, apply, resolveVideoInfo, formatReply } from '../lib/index.js'
 
 const TEMPLATE = '视频：https://www.bilibili.com/video/{{BV}}'
 
@@ -85,4 +85,50 @@ test('仅指令模式使用配置名称且不注册中间件', () => {
   const { middlewares, commands } = boot({ mode: '仅指令', command: '视频' })
   assert.equal(middlewares.length, 0)
   assert.deepEqual([...commands.keys()], ['视频 <id:string>'])
+})
+
+test('手机端分享短链保留【标题】并按默认模板输出播放器链接', async () => {
+  const input =
+    '【“夹紧屁股” 助眠法引关注，医生：是渐进式肌肉放松，引导身体切换到适合休息的模式-哔哩哔哩】 https://b23.tv/GI0Uva6'
+  const fakeFetch = async () => ({
+    status: 302,
+    headers: new Headers({ location: 'https://www.bilibili.com/video/BV1mFsw67Ecs/?p=1' }),
+    body: { cancel: async () => {} },
+  })
+  const info = await resolveVideoInfo(input, fakeFetch)
+  assert.deepEqual(info, {
+    id: 'BV1mFsw67Ecs',
+    title: '【“夹紧屁股” 助眠法引关注，医生：是渐进式肌肉放松，引导身体切换到适合休息的模式-哔哩哔哩】',
+  })
+  assert.equal(
+    formatReply(info),
+    '【“夹紧屁股” 助眠法引关注，医生：是渐进式肌肉放松，引导身体切换到适合休息的模式-哔哩哔哩】 bilibili.com/blackboard/webplayer/mbplayer.html?bvid=BV1mFsw67Ecs&p=1&autoplay=true',
+  )
+  const compact = await resolveVideoInfo('【无空格标题-哔哩哔哩】https://b23.tv/GI0Uva6', fakeFetch)
+  assert.deepEqual(compact, { id: 'BV1mFsw67Ecs', title: '【无空格标题-哔哩哔哩】' })
+})
+
+test('直接出现 BV 号时不带标题，只返回播放器链接', async () => {
+  const info = await resolveVideoInfo('BV1mFsw67Ecs')
+  assert.deepEqual(info, { id: 'BV1mFsw67Ecs' })
+  assert.equal(
+    formatReply(info),
+    'bilibili.com/blackboard/webplayer/mbplayer.html?bvid=BV1mFsw67Ecs&p=1&autoplay=true',
+  )
+})
+
+test('包含 mbplayer 的链接直接跳过解析，防止机器人循环解析', async () => {
+  const { middlewares } = boot({ template: '' })
+  const samples = [
+    'bilibili.com/blackboard/webplayer/mbplayer.html?bvid=BV1mFsw67Ecs&p=1&autoplay=true',
+    '【测试标题-哔哩哔哩】 https://www.bilibili.com/blackboard/webplayer/mbplayer.html?bvid=BV1mFsw67Ecs&p=1&autoplay=true',
+    'MBPLAYER https://b23.tv/GI0Uva6',
+  ]
+  for (const text of samples) {
+    const { session, sent } = fakeSession(text)
+    let passedNext = false
+    await middlewares[0].fn(session, async () => { passedNext = true })
+    assert.equal(passedNext, true)
+    assert.deepEqual(sent, [])
+  }
 })

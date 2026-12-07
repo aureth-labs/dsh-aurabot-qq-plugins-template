@@ -2,7 +2,7 @@ import { Schema, type Ctx } from '@aurabot/plugin-api'
 
 export const name = 'bv-parse'
 export const usage = '把 BV 号、哔哩哔哩视频链接或 `b23.tv` 短链发到聊天里即可解析。可切换为指令模式，并在回复模板中用 `{{BV}}` 插入视频号。'
-const template = '点击播放喵：bilibili.com/blackboard/webplayer/mbplayer.html?bvid={{BV}}&p=1&autoplay=true'
+const template = 'bilibili.com/blackboard/webplayer/mbplayer.html?bvid={{BV}}&p=1&autoplay=true'
 
 export const config = Schema.object({
   mode: Schema.union(['仅指令', '仅中间件', '指令加中间件']).role('radio').default('仅中间件').title('解析方式'),
@@ -10,14 +10,25 @@ export const config = Schema.object({
   template: Schema.string().role('textarea', { rows: [2, 4] }).default(template).title('回复模板（{{BV}} 为视频号）'),
 })
 
+export interface ResolvedVideo {
+  id: string
+  title?: string
+}
+
+const mbplayer = /mbplayer/i
 const videoId = /\b(BV[0-9A-Za-z]{10})\b/
 const short = /(?:^|[^a-z0-9./_-])(?:https?:\/\/)?(?:www\.)?(b23\.tv|bili(?:22|23|33|2233)\.cn)\/([a-z0-9]+)/i
+const shareTitle = /(【[^】\r\n]+】)\s*$/
 
-export async function resolveVideo(text: string, request = fetch): Promise<string | undefined> {
-  const direct = videoId.exec(text)?.[1]
-  if (direct) return direct
-  const match = short.exec(text)
+export async function resolveVideoInfo(text: string, request = fetch): Promise<ResolvedVideo | undefined> {
+  const source = String(text || '')
+  if (!source || mbplayer.test(source)) return
+  const direct = videoId.exec(source)?.[1]
+  if (direct) return { id: direct }
+  const match = short.exec(source)
   if (!match) return
+  const urlOffset = match[0].search(/(?:https?:\/\/|(?:www\.)?(?:b23\.tv|bili(?:22|23|33|2233)\.cn))/i)
+  const title = shareTitle.exec(source.slice(0, match.index + Math.max(0, urlOffset)))?.[1]
   let url = new URL('https://' + match[1] + '/' + match[2])
   const signal = AbortSignal.timeout(5000)
   for (let i = 0; i < 4; i++) {
@@ -28,26 +39,36 @@ export async function resolveVideo(text: string, request = fetch): Promise<strin
     url = new URL(location, url)
     if (url.protocol !== 'https:' || url.port || url.username || url.password ||
         !/^(?:(?:www\.|m\.)?bilibili\.com|(?:www\.)?(?:b23\.tv|bili(?:22|23|33|2233)\.cn))$/i.test(url.hostname)) return
+    if (mbplayer.test(url.href)) return
     const id = videoId.exec(url.pathname)?.[1]
-    if (id) return id
+    if (id) return title ? { id, title } : { id }
   }
 }
 
+export async function resolveVideo(text: string, request = fetch): Promise<string | undefined> {
+  return (await resolveVideoInfo(text, request))?.id
+}
+
+export function formatReply(video: ResolvedVideo, tpl?: string): string {
+  const body = (tpl || template).replaceAll('{{BV}}', video.id)
+  return video.title ? `${video.title} ${body}` : body
+}
+
 export function apply(ctx: Ctx, settings: { mode?: string; command?: string; template: string }) {
-  const lookup = (text: string) => resolveVideo(text).catch(() => undefined)
-  const reply = (id: string) => (settings.template || template).replaceAll('{{BV}}', id)
+  const lookup = (text: string) => resolveVideoInfo(text).catch(() => undefined)
+  const reply = (video: ResolvedVideo) => formatReply(video, settings.template)
   const mode = settings.mode || '仅中间件'
   const command = (settings.command ?? 'bv').trim()
   if (!['仅指令', '仅中间件', '指令加中间件'].includes(mode)) throw Error('请选择有效的解析方式')
   if (mode !== '仅中间件' && !/^[\p{L}\p{N}_-]+$/u.test(command)) throw Error('指令名称只接受文字、数字、下划线和连字符')
   if (mode !== '仅指令') ctx.middleware(async (session, next) => {
-    const id = await lookup(String(session.content || ''))
-    if (!id) return next()
-    await session.send(reply(id))
+    const video = await lookup(String(session.content || ''))
+    if (!video) return next()
+    await session.send(reply(video))
   }, { name, before: 'llm' })
   if (mode !== '仅中间件') ctx.command(command + ' <id:string>').description('解析 BV 号或 B 站短链')
     .action(async ({ session }, value) => {
-      const id = await lookup(String(value || ''))
-      await session.send(id ? reply(id) : '请输入 BV 号或有效的 B 站短链')
+      const video = await lookup(String(value || ''))
+      await session.send(video ? reply(video) : '请输入 BV 号或有效的 B 站短链')
     })
 }
