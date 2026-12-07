@@ -19,6 +19,8 @@ export function apply(ctx: Ctx, config: { greeting: string }) {
 
 从 `modules/ping` 复制一份开始，改目录名、`package.json` 的 name 和插件导出的 name。社区插件使用 GitHub 用户或组织名作为包的作用域，例如 `@your-org/ping`。模板中的 `@aurabot-plugin` 是官方作用域。配置表单由 Schema 生成。
 
+默认情况下，主框架会自动为插件代理按适配器/机器人隔离的配置作用域（可在面板里为指定机器人覆盖部分配置项）。如果插件本身是全局服务、主题、或已在内部自行区分机器人账号，请在入口导出 `export const botScoped = false` 关闭框架级按适配器作用域切换。插件注册的 AI 工具在暴露给模型时会自动加上 `aura-tool-` 前缀，开发时仍可按简短名称定义。
+
 如果新插件提供服务，按服务给包起名。例如 Puppeteer 浏览器服务用 `@my-scope/puppeteer`，数据库驱动用 `@my-scope/database-xxx`，后缀写存储后端。其他类别见[社区服务插件命名](https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/market-publish#社区服务插件命名)。
 
 ## 编译和试运行
