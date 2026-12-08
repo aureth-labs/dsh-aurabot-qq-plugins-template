@@ -17,7 +17,9 @@ export function apply(ctx: Ctx, config: { greeting: string }) {
 }
 ```
 
-从 `modules/ping` 复制一份开始，改目录名、`package.json` 的 name 和插件导出的 name。社区插件使用 GitHub 用户或组织名作为包的作用域，例如 `@your-org/ping`。模板中的 `@aurabot-plugin` 是官方作用域。配置表单由 Schema 生成。
+从 `modules/auto-reply` 复制一份开始，改目录名、`package.json` 的 name 和插件导出的 name。社区插件使用 GitHub 用户或组织名作为包的作用域，例如 `@your-org/my-plugin`。模板中的 `@aurabot-plugin` 是官方作用域。配置表单由 Schema 生成。
+
+> 如果只是简单的指令或消息解析（如 BV 号解析、`ping`、定时提醒），无需创建完整包目录，直接写成单文件 ESM `.js` 脚本放入 `data/modules/<id>.js` 或投稿到「脚本市场」即可。
 
 默认情况下，主框架会自动为插件代理按适配器/机器人隔离的配置作用域（可在面板里为指定机器人覆盖部分配置项）。如果插件本身是全局服务、主题、或已在内部自行区分机器人账号，请在入口导出 `export const botScoped = false` 关闭框架级按适配器作用域切换。插件注册的 AI 工具在暴露给模型时会自动加上 `aura-tool-` 前缀，开发时仍可按简短名称定义。
 
@@ -28,8 +30,8 @@ export function apply(ctx: Ctx, config: { greeting: string }) {
 ```sh
 pnpm -r update @aurabot/plugin-api --lockfile-only
 pnpm install --frozen-lockfile
-pnpm --dir modules/ping run check
-pnpm --dir modules/ping run build
+pnpm --dir modules/auto-reply run check
+pnpm --dir modules/auto-reply run build
 pnpm run dry-run
 ```
 
@@ -39,10 +41,9 @@ pnpm run dry-run
 
 | 目录 | 可以参考的写法 |
 | --- | --- |
-| remind | 会话目标和随插件卸载自动取消的定时器 |
-| ping | 最短的指令调用路径 |
 | auto-reply | 中间件、规则测试接口、TSX 配置面板 |
-| bv-parse | 从入站消息识别视频链接 |
+
+轻量单文件示例（`bv-parse`、`ping`、`remind`）已迁至「脚本市场」以单文件 JS 形式提供。
 
 ## 发行
 

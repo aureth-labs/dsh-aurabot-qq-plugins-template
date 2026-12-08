@@ -6,29 +6,5 @@
       "sha256": "968fb36565ac9fbb6a59e8afc06358287966f77940db5e10f8d9f8697f35754e",
       "size": 9687
     }
-  },
-  "@aurabot-plugin/bv-parse": {
-    "version": "2.0.0-beta.11",
-    "artifact": {
-      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-bv-parse-v2.0.0-beta.11/aurabot-plugin-bv-parse-v2.0.0-beta.11.zip",
-      "sha256": "4d28b60f904a7ac7a36a3cb279362d06253a69c22c0f2582ea28582f532e4f04",
-      "size": 3710
-    }
-  },
-  "@aurabot-plugin/ping": {
-    "version": "2.0.0-beta.9",
-    "artifact": {
-      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-ping-v2.0.0-beta.9/aurabot-plugin-ping-v2.0.0-beta.9.zip",
-      "sha256": "994b0d87f3b637a3f839a63b894e0930e0b7a00f11acb96587ada0de65896675",
-      "size": 2033
-    }
-  },
-  "@aurabot-plugin/remind": {
-    "version": "0.2.2",
-    "artifact": {
-      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-remind-v0.2.2/aurabot-plugin-remind-v0.2.2.zip",
-      "sha256": "dbe7788d05886ee44c97bf98b1e10a5f69e1c6a0b12ca9fff6b8d184aeccb519",
-      "size": 2269
-    }
   }
 }
