@@ -1,13 +1,20 @@
 import { Schema, type Ctx } from '@aurabot/plugin-api'
 
 export const name = 'bv-parse'
-export const usage = '把 BV 号、哔哩哔哩视频链接或 `b23.tv` 短链发到聊天里即可解析。可切换为指令模式，并在回复模板中用 `{{BV}}` 插入视频号。'
-const template = 'bilibili.com/blackboard/webplayer/mbplayer.html?bvid={{BV}}&p=1&autoplay=true'
+export const usage = '把 BV 号、哔哩哔哩视频链接或 `b23.tv` 短链发到聊天里即可解析。可切换为指令模式、选择是否保留链接中的标题，并在回复模板中用 `{{BV}}` 与 `{{TITLE}}` 占位。'
+const template = '{{TITLE}}bilibili.com/blackboard/webplayer/mbplayer.html?bvid={{BV}}&p=1&autoplay=true'
 
 export const config = Schema.object({
   mode: Schema.union(['仅指令', '仅中间件', '指令加中间件']).role('radio').default('仅中间件').title('解析方式'),
   command: Schema.string().default('bv').title('指令名称'),
-  template: Schema.string().role('textarea', { rows: [2, 4] }).default(template).title('回复模板（{{BV}} 为视频号）'),
+  includeTitle: Schema.boolean()
+    .default(false)
+    .title('保留链接中的标题')
+    .description('默认关闭，仅输出解析后的链接；开启后若分享消息中带【标题】则一并输出'),
+  template: Schema.string()
+    .role('textarea', { rows: [2, 4] })
+    .default(template)
+    .title('回复模板（`{{BV}}` 为视频号，`{{TITLE}}` 为链接中的标题）'),
 })
 
 export interface ResolvedVideo {
@@ -18,13 +25,18 @@ export interface ResolvedVideo {
 const mbplayer = /mbplayer/i
 const videoId = /\b(BV[0-9A-Za-z]{10})\b/
 const short = /(?:^|[^a-z0-9./_-])(?:https?:\/\/)?(?:www\.)?(b23\.tv|bili(?:22|23|33|2233)\.cn)\/([a-z0-9]+)/i
+const directLink = /(?:https?:\/\/)?(?:(?:www\.|m\.)?bilibili\.com\/video\/)?\b(BV[0-9A-Za-z]{10})\b/i
 const shareTitle = /(【[^】\r\n]+】)\s*$/
 
 export async function resolveVideoInfo(text: string, request = fetch): Promise<ResolvedVideo | undefined> {
   const source = String(text || '')
   if (!source || mbplayer.test(source)) return
-  const direct = videoId.exec(source)?.[1]
-  if (direct) return { id: direct }
+  const directMatch = directLink.exec(source)
+  if (directMatch) {
+    const id = directMatch[1]
+    const title = shareTitle.exec(source.slice(0, directMatch.index))?.[1]
+    return title ? { id, title } : { id }
+  }
   const match = short.exec(source)
   if (!match) return
   const urlOffset = match[0].search(/(?:https?:\/\/|(?:www\.)?(?:b23\.tv|bili(?:22|23|33|2233)\.cn))/i)
@@ -49,14 +61,18 @@ export async function resolveVideo(text: string, request = fetch): Promise<strin
   return (await resolveVideoInfo(text, request))?.id
 }
 
-export function formatReply(video: ResolvedVideo, tpl?: string): string {
-  const body = (tpl || template).replaceAll('{{BV}}', video.id)
-  return video.title ? `${video.title} ${body}` : body
+export function formatReply(video: ResolvedVideo, tpl?: string, includeTitle = false): string {
+  const raw = (tpl || template).replaceAll('{{BV}}', video.id)
+  const title = includeTitle && video.title ? video.title : ''
+  if (raw.includes('{{TITLE}}')) {
+    return (title ? raw.replace(/\{\{TITLE\}\}\s*/g, `${title} `) : raw.replace(/\{\{TITLE\}\}\s*/g, '')).trimStart()
+  }
+  return title ? `${title} ${raw}` : raw
 }
 
-export function apply(ctx: Ctx, settings: { mode?: string; command?: string; template: string }) {
+export function apply(ctx: Ctx, settings: { mode?: string; command?: string; includeTitle?: boolean; template: string }) {
   const lookup = (text: string) => resolveVideoInfo(text).catch(() => undefined)
-  const reply = (video: ResolvedVideo) => formatReply(video, settings.template)
+  const reply = (video: ResolvedVideo) => formatReply(video, settings.template, Boolean(settings.includeTitle))
   const mode = settings.mode || '仅中间件'
   const command = (settings.command ?? 'bv').trim()
   if (!['仅指令', '仅中间件', '指令加中间件'].includes(mode)) throw Error('请选择有效的解析方式')

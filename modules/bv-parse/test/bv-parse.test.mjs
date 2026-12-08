@@ -87,7 +87,7 @@ test('仅指令模式使用配置名称且不注册中间件', () => {
   assert.deepEqual([...commands.keys()], ['视频 <id:string>'])
 })
 
-test('手机端分享短链保留【标题】并按默认模板输出播放器链接', async () => {
+test('手机端分享短链默认关闭标题开关时仅输出链接，开启开关后保留【标题】', async () => {
   const input =
     '【“夹紧屁股” 助眠法引关注，医生：是渐进式肌肉放松，引导身体切换到适合休息的模式-哔哩哔哩】 https://b23.tv/GI0Uva6'
   const fakeFetch = async () => ({
@@ -102,10 +102,24 @@ test('手机端分享短链保留【标题】并按默认模板输出播放器�
   })
   assert.equal(
     formatReply(info),
+    'bilibili.com/blackboard/webplayer/mbplayer.html?bvid=BV1mFsw67Ecs&p=1&autoplay=true',
+  )
+  assert.equal(
+    formatReply(info, undefined, true),
     '【“夹紧屁股” 助眠法引关注，医生：是渐进式肌肉放松，引导身体切换到适合休息的模式-哔哩哔哩】 bilibili.com/blackboard/webplayer/mbplayer.html?bvid=BV1mFsw67Ecs&p=1&autoplay=true',
+  )
+  assert.equal(
+    formatReply(info, '播放：https://www.bilibili.com/video/{{BV}}', true),
+    '【“夹紧屁股” 助眠法引关注，医生：是渐进式肌肉放松，引导身体切换到适合休息的模式-哔哩哔哩】 播放：https://www.bilibili.com/video/BV1mFsw67Ecs',
+  )
+  assert.equal(
+    formatReply(info, '{{TITLE}}播放：https://www.bilibili.com/video/{{BV}}', false),
+    '播放：https://www.bilibili.com/video/BV1mFsw67Ecs',
   )
   const compact = await resolveVideoInfo('【无空格标题-哔哩哔哩】https://b23.tv/GI0Uva6', fakeFetch)
   assert.deepEqual(compact, { id: 'BV1mFsw67Ecs', title: '【无空格标题-哔哩哔哩】' })
+  const directWithTitle = await resolveVideoInfo('【测试直链标题-哔哩哔哩】 https://www.bilibili.com/video/BV1mFsw67Ecs')
+  assert.deepEqual(directWithTitle, { id: 'BV1mFsw67Ecs', title: '【测试直链标题-哔哩哔哩】' })
 })
 
 test('直接出现 BV 号时不带标题，只返回播放器链接', async () => {
@@ -113,6 +127,10 @@ test('直接出现 BV 号时不带标题，只返回播放器链接', async () =
   assert.deepEqual(info, { id: 'BV1mFsw67Ecs' })
   assert.equal(
     formatReply(info),
+    'bilibili.com/blackboard/webplayer/mbplayer.html?bvid=BV1mFsw67Ecs&p=1&autoplay=true',
+  )
+  assert.equal(
+    formatReply(info, undefined, true),
     'bilibili.com/blackboard/webplayer/mbplayer.html?bvid=BV1mFsw67Ecs&p=1&autoplay=true',
   )
 })
