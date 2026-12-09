@@ -20,14 +20,16 @@ function boot(settings = {}) {
       return () => {}
     },
     server: {
-      body: async request => request?.body || {},
+      body: async (request) => request?.body || {},
       get: register('GET'),
       post: register('POST'),
       put: register('PUT'),
       patch: register('PATCH'),
       delete: register('DELETE'),
     },
-    get config() { return live },
+    get config() {
+      return live
+    },
     on: (event, handler) => {
       listeners.set(event, handler)
       return () => {}
@@ -59,7 +61,12 @@ function sessionOf(content, userName = '小红') {
   return { session, sent }
 }
 
-const CONTAINS_RULE = { pattern: '打卡', reply: '收到，{user} 已打卡', match: 'contains', alsoToModel: false }
+const CONTAINS_RULE = {
+  pattern: '打卡',
+  reply: '收到，{user} 已打卡',
+  match: 'contains',
+  alsoToModel: false,
+}
 
 test('导出的是 V2 插件入口', () => {
   assert.equal(name, 'auto-reply')
@@ -72,7 +79,9 @@ test('包含匹配命中就回话，不再往下传', async () => {
   const { session, sent } = sessionOf('我来打卡了')
   let passedNext = false
 
-  await middlewares[0].fn(session, async () => { passedNext = true })
+  await middlewares[0].fn(session, async () => {
+    passedNext = true
+  })
 
   assert.equal(passedNext, false)
   assert.deepEqual(sent, ['收到，小红 已打卡'])
@@ -83,7 +92,9 @@ test('没命中的消息交给下一段', async () => {
   const { session, sent } = sessionOf('今天天气不错')
   let passedNext = false
 
-  await middlewares[0].fn(session, async () => { passedNext = true })
+  await middlewares[0].fn(session, async () => {
+    passedNext = true
+  })
 
   assert.equal(passedNext, true)
   assert.deepEqual(sent, [])
@@ -99,7 +110,9 @@ test('正则规则按正则解释', async () => {
 
   const miss = sessionOf('今天抽卡了吗')
   let passedNext = false
-  await middlewares[0].fn(miss.session, async () => { passedNext = true })
+  await middlewares[0].fn(miss.session, async () => {
+    passedNext = true
+  })
   assert.equal(passedNext, true)
   assert.deepEqual(miss.sent, [])
 })
@@ -110,7 +123,9 @@ test('正则写错不抛异常，只是不命中', async () => {
   const { session, sent } = sessionOf('随便说点什么')
   let passedNext = false
 
-  await middlewares[0].fn(session, async () => { passedNext = true })
+  await middlewares[0].fn(session, async () => {
+    passedNext = true
+  })
 
   assert.equal(passedNext, true)
   assert.deepEqual(sent, [])
@@ -122,7 +137,9 @@ test('alsoToModel 打开时，回过还继续往下传', async () => {
   const { session, sent } = sessionOf('打卡')
   let passedNext = false
 
-  await middlewares[0].fn(session, async () => { passedNext = true })
+  await middlewares[0].fn(session, async () => {
+    passedNext = true
+  })
 
   assert.equal(passedNext, true)
   assert.deepEqual(sent, ['收到'])
@@ -134,7 +151,9 @@ test('空 pattern 的规则被丢掉', async () => {
   const { session, sent } = sessionOf('   ')
   let passedNext = false
 
-  await middlewares[0].fn(session, async () => { passedNext = true })
+  await middlewares[0].fn(session, async () => {
+    passedNext = true
+  })
 
   assert.equal(passedNext, true)
   assert.deepEqual(sent, [])
@@ -148,8 +167,14 @@ test('/test 路由返回命中的规则，不改状态', async () => {
   assert.equal(hit.ok, true)
   assert.equal(hit.matched.pattern, '打卡')
 
-  const draft = [{ pattern: '^[0-9]{4,5}$', match: 'regex', reply: 'https://forum.example.org/t/topic/{match}/' }]
-  const preview = text => handler({ method: 'POST', body: { text, rules: draft } })
+  const draft = [
+    {
+      pattern: '^[0-9]{4,5}$',
+      match: 'regex',
+      reply: 'https://forum.example.org/t/topic/{match}/',
+    },
+  ]
+  const preview = (text) => handler({ method: 'POST', body: { text, rules: draft } })
   assert.equal((await preview('12120')).matched.reply, 'https://forum.example.org/t/topic/12120/')
   assert.equal((await preview('我今天花了12120')).matched, null)
   assert.equal((await handler({ method: 'POST', body: { text: '12120' } })).matched, null)
@@ -177,8 +202,19 @@ test('/rules 路由列出规则与编译错误', async () => {
 })
 
 test('四五位数字整条匹配，可在回复里使用命中的数字', async () => {
-  const { middlewares } = boot({ rules: [{ match: 'regex', pattern: '^[0-9]{4,5}$', reply: 'https://forum.example.org/t/topic/{match}/' }] })
-  for (const [text, want] of [['12120', ['https://forum.example.org/t/topic/12120/']], ['我今天花了12120', []]]) {
+  const { middlewares } = boot({
+    rules: [
+      {
+        match: 'regex',
+        pattern: '^[0-9]{4,5}$',
+        reply: 'https://forum.example.org/t/topic/{match}/',
+      },
+    ],
+  })
+  for (const [text, want] of [
+    ['12120', ['https://forum.example.org/t/topic/12120/']],
+    ['我今天花了12120', []],
+  ]) {
     const { session, sent } = sessionOf(text)
     await middlewares[0].fn(session, async () => {})
     assert.deepEqual(sent, want)
@@ -190,7 +226,9 @@ test('配置变更后不重载插件，新规则立即生效', async () => {
 
   const before = sessionOf('我来打卡了')
   let passedBefore = false
-  await middlewares[0].fn(before.session, async () => { passedBefore = true })
+  await middlewares[0].fn(before.session, async () => {
+    passedBefore = true
+  })
   assert.equal(passedBefore, true)
   assert.deepEqual(before.sent, [])
 

@@ -1,7 +1,8 @@
 import { Schema, type Ctx, type Session } from '@aurabot/plugin-api'
 
 export const name = 'auto-reply'
-export const usage = '添加关键词和回复内容，测试匹配结果后保存。命中规则时机器人直接回复；需要模型继续处理时，开启对应规则的选项。'
+export const usage =
+  '添加关键词和回复内容，测试匹配结果后保存。命中规则时机器人直接回复；需要模型继续处理时，开启对应规则的选项。'
 
 export interface Rule {
   pattern: string
@@ -22,10 +23,12 @@ export const config = Schema.object({
       match: Schema.union(['contains', 'regex']).default('contains').description('匹配方式'),
       alsoToModel: Schema.boolean().default(false).description('回过之后还让模型看一眼'),
     }),
-  ).default([]).hidden().description('规则表；从上往下第一条命中的生效'),
+  )
+    .default([])
+    .hidden()
+    .description('规则表；从上往下第一条命中的生效'),
 })
 
-/** 一条编译好的规则。正则写错时不抛异常，只标成 error 并永远不命中，面板能看到原因。 */
 interface CompiledRule {
   pattern: string
   reply: string
@@ -56,7 +59,7 @@ function compileRule(rule: Rule): CompiledRule | null {
     try {
       const re = new RegExp(pattern)
       test = (text: string): boolean => re.test(text)
-      extract = text => re.exec(text)?.[0] || ''
+      extract = (text) => re.exec(text)?.[0] || ''
     } catch (failure) {
       error = failure instanceof Error ? failure.message : String(failure)
       test = (): boolean => false
@@ -70,7 +73,10 @@ function compileRule(rule: Rule): CompiledRule | null {
     alsoToModel: rule?.alsoToModel === true,
     error,
     test,
-    render: (session: Session, text: string): string => reply.replace(/\{user\}|\{match\}/g, key => key === '{match}' ? extract(text) : session.userName || '有人'),
+    render: (session: Session, text: string): string =>
+      reply.replace(/\{user\}|\{match\}/g, (key) =>
+        key === '{match}' ? extract(text) : session.userName || '有人',
+      ),
   }
 }
 
@@ -86,10 +92,6 @@ function compileAll(input: Config): RuleState {
   }
 }
 
-/**
- * apply 拿到的 config 是启动那一刻的快照；面板保存设置后宿主只发 `config` 事件，不会重载插件。
- * 所以每次要用都向宿主问一次最新值，别把快照存起来。
- */
 function settingsOf(ctx: Ctx, fallback: Config): Config {
   const read = ctx.config
   if (!read || typeof read !== 'object') return fallback
@@ -108,29 +110,31 @@ export function apply(ctx: Ctx, config: Config) {
   let state = compileAll(settingsOf(ctx, config))
   reportBroken(ctx, state)
 
-  // 配置一变就重编译：不重载插件、不断线，规则立即生效。
   ctx.on?.('config', () => {
     state = compileAll(settingsOf(ctx, config))
     reportBroken(ctx, state)
     ctx.logger.info('[auto-reply] 配置变了，现在 ' + state.rules.length + ' 条规则')
   })
 
-  const match = (text: string): CompiledRule | undefined => state.rules.find((rule) => rule.test(text))
+  const match = (text: string): CompiledRule | undefined =>
+    state.rules.find((rule) => rule.test(text))
 
-  ctx.middleware(async (session, next) => {
-    const text = String(session.content || '').trim()
-    if (!text) return next()
+  ctx.middleware(
+    async (session, next) => {
+      const text = String(session.content || '').trim()
+      if (!text) return next()
 
-    const hit = match(text)
-    if (!hit) return next()
+      const hit = match(text)
+      if (!hit) return next()
 
-    await session.send(hit.render(session, text))
-    // 默认回过就结束，这条不再进模型；规则自己要求才继续往下传。
-    if (!hit.alsoToModel) return
-    return next()
-  }, { name: 'auto-reply', before: 'llm' })
+      await session.send(hit.render(session, text))
 
-  // 面板读规则表（带编译错误），不把整份宿主配置吐出去
+      if (!hit.alsoToModel) return
+      return next()
+    },
+    { name: 'auto-reply', before: 'llm' },
+  )
+
   ctx.server.get('/rules', () => ({
     ok: true,
     rules: state.rules.map((rule) => ({
@@ -142,29 +146,56 @@ export function apply(ctx: Ctx, config: Config) {
     })),
   }))
 
-  ctx.server.post('/draft', async request => {
+  ctx.server.post('/draft', async (request) => {
     const { instruction, existing } = await ctx.server.body(request)
-    if (typeof instruction !== 'string' || !instruction.trim() || instruction.length > 2000) return { ok: false, message: '请用 1–2000 字描述规则' }
+    if (typeof instruction !== 'string' || !instruction.trim() || instruction.length > 2000)
+      return { ok: false, message: '请用 1–2000 字描述规则' }
     try {
-      const json = await ctx.llm.generate({ text: existing ? JSON.stringify({ 原规则: existing, 修改要求: instruction.trim() }).slice(0, 6000) : instruction.trim(), maxTokens: 480, temperature: 0,
-        system: '为关键词自动回复生成一条 JSON 规则，仅输出对象，字段 match（contains 或 regex）、pattern、reply。严格区分整条匹配与包含。回复中 {match} 表示命中文字，{user} 表示发言人。示例：若整条消息是四或五位数字，pattern 为 ^[0-9]{4,5}$，reply 为 https://forum.example.org/t/topic/{match}/。' })
+      const json = await ctx.llm.generate({
+        text: existing
+          ? JSON.stringify({ 原规则: existing, 修改要求: instruction.trim() }).slice(0, 6000)
+          : instruction.trim(),
+        maxTokens: 480,
+        temperature: 0,
+        system:
+          '为关键词自动回复生成一条 JSON 规则，仅输出对象，字段 match（contains 或 regex）、pattern、reply。严格区分整条匹配与包含。回复中 {match} 表示命中文字，{user} 表示发言人。示例：若整条消息是四或五位数字，pattern 为 ^[0-9]{4,5}$，reply 为 https://forum.example.org/t/topic/{match}/。',
+      })
       const r = JSON.parse(json.trim().replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/gi, ''))
-      if (!['contains','regex'].includes(r.match) || typeof r.pattern !== 'string' || !r.pattern.trim() || r.pattern.length > 512 || typeof r.reply !== 'string' || !r.reply.trim()) throw Error('规则缺少匹配内容或回复')
-      const rule: Rule = { pattern: r.pattern, reply: r.reply, match: r.match, alsoToModel: existing?.alsoToModel === true }
+      if (
+        !['contains', 'regex'].includes(r.match) ||
+        typeof r.pattern !== 'string' ||
+        !r.pattern.trim() ||
+        r.pattern.length > 512 ||
+        typeof r.reply !== 'string' ||
+        !r.reply.trim()
+      )
+        throw Error('规则缺少匹配内容或回复')
+      const rule: Rule = {
+        pattern: r.pattern,
+        reply: r.reply,
+        match: r.match,
+        alsoToModel: existing?.alsoToModel === true,
+      }
       const compiled = compileRule(rule)
       if (!compiled || compiled.error) throw Error('正则表达式无效')
       return { ok: true, rule }
-    } catch (error) { return { ok: false, message: '未生成规则：' + (error instanceof Error ? error.message : '请重试') } }
+    } catch (error) {
+      return {
+        ok: false,
+        message: '未生成规则：' + (error instanceof Error ? error.message : '请重试'),
+      }
+    }
   })
 
-  // 面板试匹配：给一段话，看会被哪条接住；不改任何状态
   ctx.server.post('/test', async (request) => {
     const body = await ctx.server.body(request)
     const text = String(body.text || '').trim()
     if (!text) return { ok: false, message: '给我一段话再试' }
 
-    const candidates = Array.isArray(body.rules) ? compileAll({ rules: body.rules }).rules : state.rules
-    const hit = candidates.find(rule => rule.test(text))
+    const candidates = Array.isArray(body.rules)
+      ? compileAll({ rules: body.rules }).rules
+      : state.rules
+    const hit = candidates.find((rule) => rule.test(text))
     if (!hit) return { ok: true, matched: null }
 
     return {

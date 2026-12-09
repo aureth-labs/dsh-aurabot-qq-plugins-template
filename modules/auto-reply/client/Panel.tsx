@@ -98,8 +98,7 @@ export default function AutoReplyPanel(props: PanelProps) {
         const list: Array<{ pattern?: string; error?: string | null }> =
           (result && result.rules) || []
         for (const item of list) {
-          if (item && item.error && item.pattern)
-            map[item.pattern] = String(item.error)
+          if (item && item.error && item.pattern) map[item.pattern] = String(item.error)
         }
         setErrors(map)
       })
@@ -123,11 +122,7 @@ export default function AutoReplyPanel(props: PanelProps) {
   function addRule() {
     setPage(0)
     setSearch('')
-    setRules(
-      rules.concat([
-        { pattern: '', reply: '', match: 'contains', alsoToModel: false },
-      ]),
-    )
+    setRules(rules.concat([{ pattern: '', reply: '', match: 'contains', alsoToModel: false }]))
   }
 
   function removeRule(index: number) {
@@ -153,9 +148,7 @@ export default function AutoReplyPanel(props: PanelProps) {
     call('/test', { text: probe, rules })
       .then(function (result) {
         if (result && result.matched) {
-          toast(
-            '命中「' + result.matched.pattern + '」→ ' + result.matched.reply,
-          )
+          toast('命中「' + result.matched.pattern + '」→ ' + result.matched.reply)
           return
         }
         toast('没有规则命中')
@@ -169,9 +162,7 @@ export default function AutoReplyPanel(props: PanelProps) {
     .map((rule, i) => ({ rule, i }))
     .reverse()
     .filter(({ rule }) =>
-      (rule.pattern + ' ' + rule.reply)
-        .toLowerCase()
-        .includes(search.trim().toLowerCase()),
+      (rule.pattern + ' ' + rule.reply).toLowerCase().includes(search.trim().toLowerCase()),
     )
   const pageCount = Math.max(1, Math.ceil(shown.length / 10))
   const current = Math.min(page, pageCount - 1)
@@ -184,13 +175,11 @@ export default function AutoReplyPanel(props: PanelProps) {
       <table className="ab-ruletable" aria-label="自动回复规则">
         <thead>
           <tr>
-            {['匹配方式', '匹配内容', '回复内容', '继续交给模型', '操作'].map(
-              (label) => (
-                <th key={label} scope="col">
-                  {label}
-                </th>
-              ),
-            )}
+            {['匹配方式', '匹配内容', '回复内容', '继续交给模型', '操作'].map((label) => (
+              <th key={label} scope="col">
+                {label}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
@@ -212,9 +201,7 @@ export default function AutoReplyPanel(props: PanelProps) {
                     patchRule(i, { pattern: e.target.value })
                   }
                 />
-                {errors[rule.pattern] && (
-                  <small role="alert">{errors[rule.pattern]}</small>
-                )}
+                {errors[rule.pattern] && <small role="alert">{errors[rule.pattern]}</small>}
               </td>
               <td>
                 <input
@@ -244,9 +231,7 @@ export default function AutoReplyPanel(props: PanelProps) {
                     setEditing(i)
                     setInstruction('')
                     document
-                      .querySelector<HTMLTextAreaElement>(
-                        '.ab-rule-composer textarea',
-                      )
+                      .querySelector<HTMLTextAreaElement>('.ab-rule-composer textarea')
                       ?.focus()
                   }}
                 >
@@ -380,19 +365,11 @@ export default function AutoReplyPanel(props: PanelProps) {
         {rows}
         {pageCount > 1 && (
           <div className="ab-flex">
-            <ui.Btn
-              small
-              disabled={!current}
-              onClick={() => setPage(current - 1)}
-            >
+            <ui.Btn small disabled={!current} onClick={() => setPage(current - 1)}>
               上一页
             </ui.Btn>
             <span>{current + 1 + ' / ' + pageCount}</span>
-            <ui.Btn
-              small
-              disabled={current === pageCount - 1}
-              onClick={() => setPage(current + 1)}
-            >
+            <ui.Btn small disabled={current === pageCount - 1} onClick={() => setPage(current + 1)}>
               下一页
             </ui.Btn>
           </div>
