@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { schemaToSettings } from '@aurabot/plugin-api'
+import { schemaToSettings } from 'aurabot'
 import { name, config, apply, toolSummary, toolNames } from '../lib/index.js'
 
 test('按需工具只向管理员私聊提供，执行前复核权限且不返回规则内容', async () => {

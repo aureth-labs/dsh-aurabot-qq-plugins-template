@@ -1,4 +1,4 @@
-import { Schema, type Ctx, type Session } from '@aurabot/plugin-api'
+import { Schema, type Ctx, type Session } from 'aurabot'
 
 export const name = 'auto-reply'
 export const toolNames = ['auto_reply_check']

@@ -11,9 +11,9 @@
 3. 在同一位置执行 `pnpm new weather`。选择目标仓库，确认插件名和显示名，然后选择是否涉及独立前端。
 4. 编辑 `plugins/alice/my-bots/modules/weather/src/index.ts`。需要独立前端时，编辑 `client/Panel.tsx`。开发模式自动发现插件和文件变更。在主框架根目录运行 `pnpm dev`。已运行时无需重启，嵌套的新版模板仓库也可作为启动入口。
 
-只克隆可信仓库。提交插件时进入 `plugins/alice/my-bots`，该目录保留自己的 Git 历史和远程地址。框架会提供 `@aurabot/plugin-api` 开发接口，无需手动复制 SDK。
+只克隆可信仓库。提交插件时进入 `plugins/alice/my-bots`，该目录保留自己的 Git 历史和远程地址。框架会提供 `aurabot` 开发接口，无需手动复制 SDK。
 
-在插件仓库根目录执行 `pnpm install --frozen-lockfile`，安装脚本会将 `@aurabot/plugin-api` 链接到主框架的 `packages/sdk`。刚用 `pnpm new` 添加插件或修改依赖时，改用 `pnpm install` 并提交更新后的锁文件。
+在插件仓库根目录执行 `pnpm install --frozen-lockfile`，安装脚本会将 `aurabot` 链接到主框架的 `packages/sdk`。刚用 `pnpm new` 添加插件或修改依赖时，改用 `pnpm install` 并提交更新后的锁文件。
 
 ### 已有独立仓库
 
@@ -28,7 +28,7 @@
 ## 写第一个指令
 
 ```ts
-import { Schema, type Ctx } from '@aurabot/plugin-api'
+import { Schema, type Ctx } from 'aurabot'
 
 export const name = 'hello'
 export const config = Schema.object({ greeting: Schema.string().default('你好') })
@@ -78,4 +78,4 @@ Release 会检出主框架 `v2`，安装两边的锁定依赖，运行类型检�
 
 参考 `modules/auto-reply/client/`。在 `client.ts` 导出入口，在 `Panel.tsx` 写组件，在 `panel.css` 写样式。后端通过 `ctx.server` 提供面板调用的路由。
 
-SDK 统一从 `@aurabot/plugin-api` 导入。VS Code 中对 `Ctx`、`Session` 或 `Bot` 使用「转到定义」，即可进入对应的声明文件。插件清单无需声明该依赖。发行包保留此导入，由宿主在加载时提供实现。
+SDK 统一从 `aurabot` 导入。VS Code 中对 `Ctx`、`Session` 或 `Bot` 使用「转到定义」，即可进入对应的声明文件。插件清单无需声明该依赖。发行包保留此导入，由宿主在加载时提供实现。
