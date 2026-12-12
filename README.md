@@ -4,7 +4,7 @@
 
 ## 启动开发环境
 
-准备 DeepSeek Harness、Node.js 22.18 或更高版本和 pnpm 11.1.2。把当前仓库与 `dsh-aurabot-qq-v2` 放在同一父目录。首次在主框架根目录执行 `pnpm install --frozen-lockfile`。之后在**当前插件仓库根目录**执行：
+准备 DeepSeek Harness、Node.js 22.18 或更高版本和 pnpm 11.1.2。把当前仓库与 `dsh-aurabot-qq` 放在同一父目录。首次在主框架根目录执行 `pnpm install --frozen-lockfile`。之后在**当前插件仓库根目录**执行：
 
 ```sh
 pnpm dev
@@ -72,7 +72,7 @@ pnpm run dry-run
 
 `pnpm run dry-run` 将 ZIP 写入根目录的 dist。正式发布由仓库工作流根据插件版本生成 Release，并将下载地址、字节数和 SHA-256 写入仓库根目录的 `.aurabot/versions.json`。将该清单的稳定链接交给市场收录。
 
-Release 会先检查所有插件的 `package.json`，包括版本号保持不变的插件。发布流程根据清单中的包名和版本生成独立的产物记录。上传前会用实际 ZIP 的地址、大小和哈希再次检查清单，并按市场构建器生成索引条目。校验失败时，在 Actions 对应步骤可看到文件、字段和原因。两份发布规范见市场仓库的 [package.schema.json](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/main/schemas/package.schema.json) 和 [market.schema.json](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/main/schemas/market.schema.json)。
+Release 会先检查所有插件的 `package.json`，包括版本号保持不变的插件。发布流程根据清单中的包名和版本生成独立的产物记录。上传前会用实际 ZIP 的地址、大小和哈希再次检查清单，并按市场构建器生成索引条目。校验失败时，在 Actions 对应步骤可看到文件、字段和原因。两份发布规范见市场仓库的 [package.schema.json](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/main/data/schemas/package.schema.json) 和 [market.schema.json](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/main/data/schemas/market.schema.json)。
 
 
 ## 面板与编辑器类型

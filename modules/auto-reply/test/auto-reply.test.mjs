@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { schemaToSettings } from '@aurabot/plugin-api'
 import { name, config, apply, toolSummary, toolNames } from '../lib/index.js'
 
 test('按需工具只向管理员私聊提供，执行前复核权限且不返回规则内容', async () => {
@@ -88,7 +89,7 @@ const CONTAINS_RULE = {
 
 test('导出的是 V2 插件入口', () => {
   assert.equal(name, 'auto-reply')
-  const rules = config.toSettings().find(field => field.key === 'rules')
+  const rules = schemaToSettings(config).find(field => field.key === 'rules')
   assert.equal(rules.type, 'array')
   assert.equal(rules.item.type, 'object')
   assert.deepEqual(rules.item.fields.map(field => field.key), ['pattern', 'reply', 'match', 'alsoToModel'])
