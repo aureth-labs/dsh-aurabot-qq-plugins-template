@@ -1,6 +1,15 @@
 # AuraBot 插件模板（API 3）
 
-一个目录对应一个可独立安装的插件。开发时从 `@aurabot/plugin-api` 导入类型、Schema、消息元素和 Bot 基类。各插件在 `devDependencies` 中引用主框架的 SDK 源码分支 `plugin-api-latest`。安装插件开发依赖时，`aurabot-build-sdk` 将 TypeScript 源码编译为 JavaScript 和类型声明；同一工作区共用编译结果。宿主在运行时提供这些接口。
+每个仓库可以维护多个插件，每个插件有独立的配置和版本号。
+
+## 从主框架创建插件
+
+1. 在 GitHub 点击 **Use this template**，创建自己的仓库，例如 `alice/my-bots`。
+2. 在已安装依赖的 AuraBot V2 主框架根目录执行 `pnpm clone`，分别填写 GitHub 用户名和仓库名。也可以直接运行 `pnpm clone alice/my-bots`。
+3. 在同一位置执行 `pnpm new weather`。选择目标仓库，确认插件名和显示名，然后选择是否涉及独立前端。
+4. 编辑 `plugins/alice/my-bots/modules/weather/src/index.ts`。需要独立前端时，编辑 `client/Panel.tsx`。开发模式自动发现插件和文件变更。已经运行 `pnpm dev` 时无需重启。
+
+只克隆可信仓库。提交插件时进入 `plugins/alice/my-bots`，该目录保留自己的 Git 历史和远程地址。框架会提供 `@aurabot/plugin-api` 开发接口，无需手动复制 SDK。
 
 ## 写第一个指令
 
@@ -17,7 +26,7 @@ export function apply(ctx: Ctx, config: { greeting: string }) {
 }
 ```
 
-从 `modules/auto-reply` 复制一份开始，改目录名、`package.json` 的 name 和插件导出的 name。社区插件使用 GitHub 用户或组织名作为包的作用域，例如 `@your-org/my-plugin`。模板中的 `@aurabot-plugin` 是官方作用域。配置表单由 Schema 生成。
+`pnpm new` 会生成目录、清单和插件入口。社区插件使用 GitHub 用户或组织名作为包的作用域，例如 `@your-org/my-plugin`。模板中的 `@aurabot-plugin` 是官方作用域。配置表单由 Schema 生成。
 
 > 如果只是简单的指令或消息解析（如 BV 号解析、`ping`、定时提醒），无需创建完整包目录，直接写成单文件 ESM `.js` 脚本放入 `data/modules/<id>.js` 或投稿到「脚本市场」即可。
 
@@ -35,7 +44,7 @@ pnpm --dir modules/auto-reply run build
 pnpm run dry-run
 ```
 
-本地开发可把源码包放入控制台显示的本地插件目录。入口由 package.json 的 main 指定；使用源码热重载时将它设为 `src/index.ts`。保存后宿主重新加载插件并回收原实例的监听和定时器。发行清单的 main 应指向编译产物，例如 `lib/index.js`。
+主框架的 `pnpm dev` 优先读取 `src/index.ts`，无需更改清单中的 `lib/index.js` 发布入口。上面的编译步骤适用于单独检查模板仓库。
 
 ## 选用示例
 
