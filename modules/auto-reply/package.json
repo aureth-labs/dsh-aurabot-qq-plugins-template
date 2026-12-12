@@ -1,6 +1,6 @@
 {
   "name": "@aurabot-plugin/auto-reply",
-  "version": "2.0.0-beta.17",
+  "version": "2.0.0-beta.18",
   "description": "关键词自动回复。可用自然语言生成规则、搜索和编辑规则表。",
   "type": "module",
   "private": true,

@@ -1,8 +1,24 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { name, config, apply } from '../lib/index.js'
+import { name, config, apply, toolSummary, toolNames } from '../lib/index.js'
+
+test('按需工具只向管理员私聊提供，执行前复核权限且不返回规则内容', async () => {
+  const { tools } = boot({ rules: [{ pattern: '你好', reply: '内部回复' }] })
+  assert.match(toolSummary, /不会发送/)
+  const where = { session: { authority: 4 }, target: { type: 'private' } }
+  assert.deepEqual(tools({ ...where, target: { type: 'group' } }), [])
+  const tool = tools(where)
+  assert.deepEqual(toolNames, [tool.name])
+  const result = await tool.execute({ text: '你好' })
+  assert.equal(result.hit, true)
+  assert.doesNotMatch(JSON.stringify(result), /内部回复/)
+  where.session.authority = 1
+  assert.deepEqual(tools(where), [])
+  assert.equal((await tool.execute({ text: '你好' })).ok, false)
+})
 
 function boot(settings = {}) {
+  let tools
   const middlewares = []
   const routes = new Map()
   const listeners = new Map()
@@ -14,6 +30,7 @@ function boot(settings = {}) {
   }
 
   const ctx = {
+    tool(factory) { tools = factory },
     logger: { info() {}, warn() {}, error() {} },
     middleware: (fn, options) => {
       middlewares.push({ fn, options })
@@ -39,6 +56,7 @@ function boot(settings = {}) {
   apply(ctx, { enabled: true, rules: [], ...settings })
 
   return {
+    tools,
     middlewares,
     routes,
     emitConfig(next) {
@@ -70,7 +88,10 @@ const CONTAINS_RULE = {
 
 test('导出的是 V2 插件入口', () => {
   assert.equal(name, 'auto-reply')
-  assert.equal(config.type, 'object')
+  const rules = config.toSettings().find(field => field.key === 'rules')
+  assert.equal(rules.type, 'array')
+  assert.equal(rules.item.type, 'object')
+  assert.deepEqual(rules.item.fields.map(field => field.key), ['pattern', 'reply', 'match', 'alsoToModel'])
   assert.equal(typeof apply, 'function')
 })
 

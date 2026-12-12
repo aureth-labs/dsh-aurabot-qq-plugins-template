@@ -2,12 +2,26 @@
 
 每个仓库可以维护多个插件，每个插件有独立的配置和版本号。
 
-## 从主框架创建插件
+## 启动开发环境
+
+准备 DeepSeek Harness、Node.js 22.18 或更高版本和 pnpm 11.1.2。把当前仓库与 `dsh-aurabot-qq-v2` 放在同一父目录。首次在主框架根目录执行 `pnpm install --frozen-lockfile`。之后在**当前插件仓库根目录**执行：
+
+```sh
+pnpm dev
+```
+
+启动器复用主框架的 Harness Web、配置和热重载，额外加载当前仓库的插件源码。打开终端打印的完整登录链接，在「Aurabot」里用聊天沙盒验证。只运行可信仓库。同一数据目录只启动一个实例，切换入口前用 Ctrl+C 停掉原实例。若主框架放在其他位置，可将环境变量 `AURABOT_FRAMEWORK_DIR` 指向其根目录。自定义 Harness 安装位置可运行 `pnpm dev --configure`。
+
+保存 `src/index.ts` 后插件自动重载，自定义面板从 `client/client.ts` 加载。无需预先构建发行包。若变更没有生效，检查安全模式、插件开关和已安装的同 ID 插件。额外的第三方依赖需在对应插件工程安装。
+
+模板的插件位于 `modules/<名称>/`。已有平级仓库时可以直接编辑 `modules/auto-reply`，不用再克隆。
+
+## 可选方式：在主框架内创建插件
 
 1. 在 GitHub 点击 **Use this template**，创建自己的仓库，例如 `alice/my-bots`。
 2. 在已安装依赖的 AuraBot V2 主框架根目录执行 `pnpm clone`，分别填写 GitHub 用户名和仓库名。也可以直接运行 `pnpm clone alice/my-bots`。
 3. 在同一位置执行 `pnpm new weather`。选择目标仓库，确认插件名和显示名，然后选择是否涉及独立前端。
-4. 编辑 `plugins/alice/my-bots/modules/weather/src/index.ts`。需要独立前端时，编辑 `client/Panel.tsx`。开发模式自动发现插件和文件变更。已经运行 `pnpm dev` 时无需重启。
+4. 编辑 `plugins/alice/my-bots/modules/weather/src/index.ts`。需要独立前端时，编辑 `client/Panel.tsx`。开发模式自动发现插件和文件变更。在主框架根目录运行 `pnpm dev`。已运行时无需重启，嵌套的新版模板仓库也可作为启动入口。
 
 只克隆可信仓库。提交插件时进入 `plugins/alice/my-bots`，该目录保留自己的 Git 历史和远程地址。框架会提供 `@aurabot/plugin-api` 开发接口，无需手动复制 SDK。
 
@@ -34,7 +48,7 @@ export function apply(ctx: Ctx, config: { greeting: string }) {
 
 如果新插件提供服务，按服务给包起名。例如 Puppeteer 浏览器服务用 `@my-scope/puppeteer`，数据库驱动用 `@my-scope/database-xxx`，后缀写存储后端。其他类别见[社区服务插件命名](https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/market-publish#社区服务插件命名)。
 
-## 编译和试运行
+## 单独检查和构建发行包
 
 ```sh
 pnpm -r update @aurabot/plugin-api --lockfile-only
@@ -44,7 +58,7 @@ pnpm --dir modules/auto-reply run build
 pnpm run dry-run
 ```
 
-主框架的 `pnpm dev` 优先读取 `src/index.ts`，无需更改清单中的 `lib/index.js` 发布入口。上面的编译步骤适用于单独检查模板仓库。
+两个仓库的 `pnpm dev` 都 优先读取 `src/index.ts`，无需更改清单中的 `lib/index.js` 发布入口。上面的编译步骤适用于单独检查模板仓库。
 
 ## 选用示例
 

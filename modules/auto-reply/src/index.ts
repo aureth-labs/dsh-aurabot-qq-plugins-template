@@ -1,6 +1,8 @@
 import { Schema, type Ctx, type Session } from '@aurabot/plugin-api'
 
 export const name = 'auto-reply'
+export const toolNames = ['auto_reply_check']
+export const toolSummary = '检查一段文字是否命中自动回复规则，只读且不会发送消息。'
 export const usage =
   '添加关键词和回复内容，测试匹配结果后保存。命中规则时机器人直接回复；需要模型继续处理时，开启对应规则的选项。'
 
@@ -118,6 +120,25 @@ export function apply(ctx: Ctx, config: Config) {
 
   const match = (text: string): CompiledRule | undefined =>
     state.rules.find((rule) => rule.test(text))
+
+  // 模型工具与中间件共用匹配器。禁止泄露规则、回复内容或执行实际发送。
+  ctx.tool(({ target, session }) => {
+    const permitted = () => target?.type === 'private' && (session?.authority ?? 0) >= 4
+    if (!permitted()) return []
+    return {
+      name: 'auto_reply_check',
+      description: '仅检查输入是否命中自动回复规则。不会发送消息或修改规则。',
+      properties: { text: { type: 'string', description: '要测试的文字，最多 500 字' } },
+      required: ['text'],
+      execute({ text }) {
+        if (!permitted()) return { ok: false, message: '需要管理员私聊。' }
+        if (typeof text !== 'string' || !text.trim() || text.length > 500)
+          return { ok: false, message: '请输入 1 至 500 字。' }
+        const hit = Boolean(match(text.trim()))
+        return { ok: true, hit, message: hit ? '已命中规则。' : '未命中规则。' }
+      },
+    }
+  })
 
   ctx.middleware(
     async (session, next) => {
