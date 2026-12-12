@@ -109,11 +109,18 @@ function reportBroken(ctx: Ctx, state: RuleState) {
 }
 
 export function apply(ctx: Ctx, config: Config) {
-  let state = compileAll(settingsOf(ctx, config))
+  // config 是全局保存事件。只更新本插件的派生数据，所有注册保留一份。
+  const initial = settingsOf(ctx, config)
+  let snapshot = JSON.stringify(initial.rules)
+  let state = compileAll(initial)
   reportBroken(ctx, state)
 
   ctx.on?.('config', () => {
-    state = compileAll(settingsOf(ctx, config))
+    const next = settingsOf(ctx, config)
+    const key = JSON.stringify(next.rules)
+    if (key === snapshot) return
+    state = compileAll(next)
+    snapshot = key
     reportBroken(ctx, state)
     ctx.logger.info('[auto-reply] 配置变了，现在 ' + state.rules.length + ' 条规则')
   })

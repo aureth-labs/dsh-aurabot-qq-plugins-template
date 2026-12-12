@@ -20,6 +20,7 @@ test('按需工具只向管理员私聊提供，执行前复核权限且不返�
 
 function boot(settings = {}) {
   let tools
+  const logs = []
   const middlewares = []
   const routes = new Map()
   const listeners = new Map()
@@ -32,7 +33,7 @@ function boot(settings = {}) {
 
   const ctx = {
     tool(factory) { tools = factory },
-    logger: { info() {}, warn() {}, error() {} },
+    logger: { info(line) { logs.push(line) }, warn() {}, error() {} },
     middleware: (fn, options) => {
       middlewares.push({ fn, options })
       return () => {}
@@ -58,6 +59,7 @@ function boot(settings = {}) {
 
   return {
     tools,
+    logs,
     middlewares,
     routes,
     emitConfig(next) {
@@ -244,7 +246,7 @@ test('四五位数字整条匹配，可在回复里使用命中的数字', async
 })
 
 test('配置变更后不重载插件，新规则立即生效', async () => {
-  const { middlewares, emitConfig } = boot({ rules: [] })
+  const { middlewares, emitConfig, logs } = boot({ rules: [] })
 
   const before = sessionOf('我来打卡了')
   let passedBefore = false
@@ -255,6 +257,9 @@ test('配置变更后不重载插件，新规则立即生效', async () => {
   assert.deepEqual(before.sent, [])
 
   emitConfig({ rules: [CONTAINS_RULE] })
+  emitConfig({ rules: [{ ...CONTAINS_RULE }] })
+  assert.equal(logs.filter(line => line.includes('配置变了')).length, 1)
+  assert.equal(middlewares.length, 1)
 
   const after = sessionOf('我来打卡了')
   await middlewares[0].fn(after.session, async () => {})

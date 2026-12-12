@@ -21,6 +21,7 @@ declare function call(
 ): Promise<{ matched?: Rule }>
 
 interface PanelProps {
+  running?: boolean
   settings: { enabled?: boolean; rules?: Rule[] }
   draftSettings?: { enabled?: boolean; rules?: Rule[] }
   save(patch: Record<string, unknown>): Promise<unknown>
@@ -49,6 +50,7 @@ function normalizeRules(rules: Rule[] | undefined): Rule[] {
 }
 
 export default function AutoReplyPanel(props: PanelProps) {
+  const { running = true } = props
   const example =
     '只有整条消息是四或五位数字时才回复对应的论坛链接。例如 12120 回复 https://forum.example.org/t/topic/12120/，我今天花了12120 不触发。'
   const [instruction, setInstruction] = React.useState('')
@@ -57,7 +59,7 @@ export default function AutoReplyPanel(props: PanelProps) {
   const [editing, setEditing] = React.useState<number | null>(null)
   const [busy, setBusy] = React.useState(false)
   async function generate() {
-    if (!instruction.trim() || busy) return
+    if (!running || !instruction.trim() || busy) return
     setBusy(true)
     try {
       const existing = editing === null ? null : rules[editing]
@@ -92,6 +94,7 @@ export default function AutoReplyPanel(props: PanelProps) {
   const [errors, setErrors] = React.useState<Record<string, string>>({})
 
   function refreshErrors() {
+    if (!running) return
     call('/rules')
       .then(function (result) {
         const map: Record<string, string> = {}
@@ -109,7 +112,7 @@ export default function AutoReplyPanel(props: PanelProps) {
 
   React.useEffect(function () {
     refreshErrors()
-  }, [])
+  }, [running])
 
   function patchRule(index: number, patch: Partial<Rule>) {
     const next = rules.map(function (rule, at) {
@@ -145,6 +148,7 @@ export default function AutoReplyPanel(props: PanelProps) {
   }
 
   function runProbe() {
+    if (!running) return
     call('/test', { text: probe, rules })
       .then(function (result) {
         if (result && result.matched) {
@@ -226,7 +230,7 @@ export default function AutoReplyPanel(props: PanelProps) {
               <td>
                 <ui.Btn
                   small
-                  disabled={busy}
+                  disabled={!running || busy}
                   onClick={() => {
                     setEditing(i)
                     setInstruction('')
@@ -267,6 +271,7 @@ export default function AutoReplyPanel(props: PanelProps) {
           </ui.Btn>
         }
       >
+        {!running && <p>可以先添加并保存规则。启用插件后可用 AI 生成、修改和测试规则。</p>}
         <form
           className="ab-rule-composer"
           onSubmit={(e) => {
@@ -292,7 +297,7 @@ export default function AutoReplyPanel(props: PanelProps) {
           />
           <button
             className="ab-btn primary"
-            disabled={busy || !instruction.trim()}
+            disabled={!running || busy || !instruction.trim()}
             aria-describedby={!instruction.trim() ? 'ab-rule-help' : undefined}
             type="submit"
           >
@@ -338,7 +343,7 @@ export default function AutoReplyPanel(props: PanelProps) {
                 setProbe(event.target.value)
               }}
             />
-            <ui.Btn small onClick={runProbe}>
+            <ui.Btn small disabled={!running} onClick={runProbe}>
               试一下
             </ui.Btn>
           </div>
