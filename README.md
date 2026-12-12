@@ -4,19 +4,7 @@
 
 ## 启动开发环境
 
-准备 DeepSeek Harness、Node.js 22.18 或更高版本和 pnpm 11.1.2。把当前仓库与 `dsh-aurabot-qq` 放在同一父目录。首次在主框架根目录执行 `pnpm install --frozen-lockfile`。之后在**当前插件仓库根目录**执行：
-
-```sh
-pnpm dev
-```
-
-启动器复用主框架的 Harness Web、配置和热重载，额外加载当前仓库的插件源码。打开终端打印的完整登录链接，在「Aurabot」里用聊天沙盒验证。只运行可信仓库。同一数据目录只启动一个实例，切换入口前用 Ctrl+C 停掉原实例。若主框架放在其他位置，可将环境变量 `AURABOT_FRAMEWORK_DIR` 指向其根目录。自定义 Harness 安装位置可运行 `pnpm dev --configure`。
-
-保存 `src/index.ts` 后插件自动重载，自定义面板从 `client/client.ts` 加载。无需预先构建发行包。若变更没有生效，检查安全模式、插件开关和已安装的同 ID 插件。额外的第三方依赖需在对应插件工程安装。
-
-模板的插件位于 `modules/<名称>/`。已有平级仓库时可以直接编辑 `modules/auto-reply`，不用再克隆。
-
-## 可选方式：在主框架内创建插件
+准备 DeepSeek Harness、Node.js 22.18 或更高版本和 pnpm 11.1.2。克隆[主框架 v2](https://github.com/aureth-labs/dsh-aurabot-qq/tree/v2)，在主框架根目录运行 `pnpm install --frozen-lockfile`。
 
 1. 在 GitHub 点击 **Use this template**，创建自己的仓库，例如 `alice/my-bots`。
 2. 在已安装依赖的 AuraBot V2 主框架根目录执行 `pnpm clone`，分别填写 GitHub 用户名和仓库名。也可以直接运行 `pnpm clone alice/my-bots`。
@@ -24,6 +12,18 @@ pnpm dev
 4. 编辑 `plugins/alice/my-bots/modules/weather/src/index.ts`。需要独立前端时，编辑 `client/Panel.tsx`。开发模式自动发现插件和文件变更。在主框架根目录运行 `pnpm dev`。已运行时无需重启，嵌套的新版模板仓库也可作为启动入口。
 
 只克隆可信仓库。提交插件时进入 `plugins/alice/my-bots`，该目录保留自己的 Git 历史和远程地址。框架会提供 `@aurabot/plugin-api` 开发接口，无需手动复制 SDK。
+
+在插件仓库根目录执行 `pnpm install --frozen-lockfile`，安装脚本会将 `@aurabot/plugin-api` 链接到主框架的 `packages/sdk`。刚用 `pnpm new` 添加插件或修改依赖时，改用 `pnpm install` 并提交更新后的锁文件。
+
+### 已有独立仓库
+
+也可将插件仓库与主框架 `dsh-aurabot-qq` 放在同一父目录，在插件仓库根目录安装依赖并执行 `pnpm dev`。其他布局请在安装前设置 `AURABOT_FRAMEWORK_DIR` 为主框架绝对路径。更换路径或跳过安装脚本后，执行 `pnpm run link:framework`。
+
+启动器复用主框架的 Harness Web、配置和热重载，额外加载当前仓库的插件源码。打开终端打印的完整登录链接，在「Aurabot」里用聊天沙盒验证。只运行可信仓库。同一数据目录只启动一个实例，切换入口前用 Ctrl+C 停掉原实例。自定义 Harness 安装位置可运行 `pnpm dev --configure`。
+
+保存 `src/index.ts` 后插件自动重载，自定义面板从 `client/client.ts` 加载。无需预先构建发行包。若变更没有生效，检查安全模式、插件开关和已安装的同 ID 插件。额外的第三方依赖需在对应插件工程安装。
+
+模板的插件位于 `modules/<名称>/`。已有平级仓库时可以直接编辑 `modules/auto-reply`，不用再克隆。
 
 ## 写第一个指令
 
@@ -51,14 +51,13 @@ export function apply(ctx: Ctx, config: { greeting: string }) {
 ## 单独检查和构建发行包
 
 ```sh
-pnpm -r update @aurabot/plugin-api --lockfile-only
 pnpm install --frozen-lockfile
 pnpm --dir modules/auto-reply run check
 pnpm --dir modules/auto-reply run build
 pnpm run dry-run
 ```
 
-两个仓库的 `pnpm dev` 都 优先读取 `src/index.ts`，无需更改清单中的 `lib/index.js` 发布入口。上面的编译步骤适用于单独检查模板仓库。
+两个仓库的 `pnpm dev` 都优先读取 `src/index.ts`，无需更改清单中的 `lib/index.js` 发布入口。上面的编译步骤适用于单独检查模板仓库。
 
 ## 选用示例
 
@@ -72,11 +71,11 @@ pnpm run dry-run
 
 `pnpm run dry-run` 将 ZIP 写入根目录的 dist。正式发布由仓库工作流根据插件版本生成 Release，并将下载地址、字节数和 SHA-256 写入仓库根目录的 `.aurabot/versions.json`。将该清单的稳定链接交给市场收录。
 
-Release 会先检查所有插件的 `package.json`，包括版本号保持不变的插件。发布流程根据清单中的包名和版本生成独立的产物记录。上传前会用实际 ZIP 的地址、大小和哈希再次检查清单，并按市场构建器生成索引条目。校验失败时，在 Actions 对应步骤可看到文件、字段和原因。两份发布规范见市场仓库的 [package.schema.json](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/main/data/schemas/package.schema.json) 和 [market.schema.json](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/main/data/schemas/market.schema.json)。
+Release 会检出主框架 `v2`，安装两边的锁定依赖，运行类型检查和测试。它会检查所有插件的 `package.json`，包括版本号保持不变的插件。发布流程根据清单中的包名和版本生成独立的产物记录。上传前会用实际 ZIP 的地址、大小和哈希再次检查清单，并按市场构建器生成索引条目。校验失败时，在 Actions 对应步骤可看到文件、字段和原因。两份发布规范见市场仓库的 [package.schema.json](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/main/data/schemas/package.schema.json) 和 [market.schema.json](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/main/data/schemas/market.schema.json)。
 
 
 ## 面板与编辑器类型
 
 参考 `modules/auto-reply/client/`。在 `client.ts` 导出入口，在 `Panel.tsx` 写组件，在 `panel.css` 写样式。后端通过 `ctx.server` 提供面板调用的路由。
 
-SDK 统一从 `@aurabot/plugin-api` 导入。VS Code 中对 `Ctx`、`Session` 或 `Bot` 使用「转到定义」，即可进入对应的声明文件。复制单个示例时保留其 `package.json` 中的 SDK 依赖即可。
+SDK 统一从 `@aurabot/plugin-api` 导入。VS Code 中对 `Ctx`、`Session` 或 `Bot` 使用「转到定义」，即可进入对应的声明文件。插件清单无需声明该依赖。发行包保留此导入，由宿主在加载时提供实现。

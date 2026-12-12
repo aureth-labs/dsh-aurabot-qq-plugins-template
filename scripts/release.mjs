@@ -1,3 +1,4 @@
+import { isSchema, schemaToSettings } from '@aurabot/plugin-api'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
@@ -146,7 +147,8 @@ async function buildAndPackage(dir, pkg) {
   const main = pkg.main || 'lib/index.js'
   const files = collect(dir, main)
   const entry = await import(pathToFileURL(join(dir, main)).href)
-  const settings = (entry.config ?? entry.Config)?.toSettings?.()
+  const config = entry.config ?? entry.Config
+  const settings = isSchema(config) ? schemaToSettings(config) : undefined
   const metadata = { ...pkg.aurabot }
   if (settings?.length) metadata.settings = settings
   if (entry.configSections?.length) metadata.configSections = entry.configSections
@@ -199,7 +201,8 @@ async function main() {
       Number.isSafeInteger(asset.size) &&
       asset.size > 0
     ) {
-      console.log(`- ${pkg.name}@${pkg.version} 没有变化，跳过`)
+      if (process.argv.includes('--check-unchanged')) await buildAndPackage(dir, pkg)
+      console.log(`- ${pkg.name}@${pkg.version} 已发布`)
       writeJson(manifestPath, pkg)
       marketManifests.push(manifestPath)
       continue
