@@ -109,7 +109,7 @@ function reportBroken(ctx: Ctx, state: RuleState) {
 }
 
 export function apply(ctx: Ctx, config: Config) {
-  // config 是全局保存事件。只更新本插件的派生数据，所有注册保留一份。
+
   const initial = settingsOf(ctx, config)
   let snapshot = JSON.stringify(initial.rules)
   let state = compileAll(initial)
@@ -128,7 +128,6 @@ export function apply(ctx: Ctx, config: Config) {
   const match = (text: string): CompiledRule | undefined =>
     state.rules.find((rule) => rule.test(text))
 
-  // 模型工具与中间件共用匹配器。禁止泄露规则、回复内容或执行实际发送。
   ctx.tool(({ target, session }) => {
     const permitted = () => target?.type === 'private' && (session?.authority ?? 0) >= 4
     if (!permitted()) return []
