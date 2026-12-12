@@ -1,10 +1,10 @@
 {
   "@aurabot-plugin/auto-reply": {
-    "version": "2.0.0-beta.17",
+    "version": "2.0.0-beta.18",
     "artifact": {
-      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-auto-reply-v2.0.0-beta.17/aurabot-plugin-auto-reply-v2.0.0-beta.17.zip",
-      "sha256": "968fb36565ac9fbb6a59e8afc06358287966f77940db5e10f8d9f8697f35754e",
-      "size": 9687
+      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-auto-reply-v2.0.0-beta.18/aurabot-plugin-auto-reply-v2.0.0-beta.18.zip",
+      "sha256": "05e98273e59c26fe699c42bdc930afd863ab8fa6b15d7a19d8ad996ce15bc9d0",
+      "size": 9482
     }
   }
 }
