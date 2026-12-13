@@ -224,6 +224,10 @@ async function main() {
     if (DRY) preview.push(JSON.stringify({ url: manifestPath, owner }))
   }
 
+  if (!seen.size && !DRY) {
+    console.log('modules/ 下没有插件，跳过发布。')
+    return
+  }
   for (const name of Object.keys(state)) if (!seen.has(name)) delete state[name]
   writeJson(join(DIST, '.aurabot', 'versions.json'), state)
   const validator = process.env.AURABOT_MARKET_VALIDATOR
@@ -236,7 +240,7 @@ async function main() {
 
   if (DRY) {
     mkdirSync(DIST, { recursive: true })
-    writeFileSync(join(DIST, 'registry.jsonl'), preview.join('\n') + '\n')
+    writeFileSync(join(DIST, 'registry.jsonl'), preview.length ? preview.join('\n') + '\n' : '')
     console.log('dry-run：产物在 dist/，没有发 Release、没有提交')
     return
   }

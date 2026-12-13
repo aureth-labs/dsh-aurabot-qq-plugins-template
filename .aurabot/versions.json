@@ -1,10 +1,1 @@
-{
-  "@aurabot-plugin/auto-reply": {
-    "version": "2.0.1",
-    "artifact": {
-      "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-auto-reply-v2.0.1/aurabot-plugin-auto-reply-v2.0.1.zip",
-      "sha256": "98aacfb9073d3525925d37dab2717b2e709efad37a62456ed04492d567a80690",
-      "size": 9843
-    }
-  }
-}
+{}

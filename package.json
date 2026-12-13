@@ -11,9 +11,9 @@
     "dev": "node scripts/dev.mjs",
     "release": "node scripts/release.mjs",
     "dry-run": "node scripts/release.mjs --dry-run",
-    "check": "pnpm -r run check",
-    "test": "pnpm -r run test",
-    "build": "pnpm -r run build"
+    "check": "pnpm --filter \"./modules/*\" --if-present run check",
+    "test": "pnpm --filter \"./modules/*\" --if-present run test",
+    "build": "pnpm --filter \"./modules/*\" --if-present run build"
   },
   "devEngines": {
     "packageManager": {

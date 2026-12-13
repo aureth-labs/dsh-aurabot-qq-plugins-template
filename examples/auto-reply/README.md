@@ -1,5 +1,13 @@
 # 关键词自动回复（示例）
 
+示例独立于插件工作区，默认不加载、不发布。先在插件仓库根目录运行 `pnpm install` 链接主框架，再按需执行以下命令。
+
+```sh
+pnpm --dir examples/auto-reply install --frozen-lockfile
+pnpm --dir examples/auto-reply run check
+pnpm --dir examples/auto-reply test
+```
+
 本例同时展示中间件和按需工具。中间件每条消息都能执行。管理员私聊时，模型可以从插件的 `toolSummary` 发现只读的 `auto_reply_check`，加载后用 `text` 检查规则是否命中。工具不会发消息或输出规则内容。普通成员和群聊看不到该工具。
 
 实际开发时，使用 `toolNames` 声明工具清单。多工具插件可按当前可见的工具名生成概览，设置 `always: true` 的工具默认常驻。
@@ -11,7 +19,7 @@
 - 接口：`GET /rules` 列出规则与正则编译错误，`POST /test` 拿一段话试匹配
 
 ```text
-modules/auto-reply/
+examples/auto-reply/
   src/index.ts          插件本体（中间件 + 两个接口）
   client/client.ts      面板入口，构建产物为 dist/panel.js
   client/Panel.tsx      React 面板组件
