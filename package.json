@@ -15,14 +15,9 @@
     "test": "pnpm -r run test",
     "build": "pnpm -r run build"
   },
-  "packageManager": "pnpm@11.1.2",
-  "engines": {
-    "pnpm": "11.1.2"
-  },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "11.1.2",
       "onFail": "error"
     }
   }
